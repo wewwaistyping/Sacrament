@@ -1219,6 +1219,9 @@ function buildDbg() {
 
 /* ---------- старт ---------- */
 (async () => {
+  /* ссылка с основного сайта: /ru/beon/?u=wyatt открывает сразу дневник этого человека */
+  const qu = new URLSearchParams(location.search).get('u');
+  if (qu && P[qu] && (!location.hash || location.hash === '#' || location.hash === '#/')) history.replaceState(null, '', location.pathname + location.search + '#/u/' + qu);
   if (EN) {
     document.title = 'BeOn – diaries';
     for (const sel of ['#menu', '#nav', '#nyi']) { const el = $(sel); if (el) el.innerHTML = X(el.innerHTML); }
