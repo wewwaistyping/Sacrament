@@ -1227,6 +1227,8 @@ function buildDbg() {
     for (const sel of ['#menu', '#nav', '#nyi']) { const el = $(sel); if (el) el.innerHTML = X(el.innerHTML); }
   }
   const sw = $('#langsw');
+  const ts = $('#tosite'), tb = window.BEON_BASE || '';
+  if (ts && /beon\/$/.test(tb)) { ts.href = tb.slice(0, -5) + LANG + '/'; ts.title = EN ? 'back to the Sacrament site' : 'обратно на сайт Sacrament'; ts.hidden = false; }
   if (sw) { sw.textContent = EN ? 'RU' : 'EN'; sw.title = EN ? 'по-русски' : 'in English'; sw.addEventListener('click', e => { e.preventDefault(); switchLang(); }); }
   await Promise.all([syncClock(), syncRelease()]);
   if (DEBUG) buildDbg();

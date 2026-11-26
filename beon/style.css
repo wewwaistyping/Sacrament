@@ -249,4 +249,6 @@ img.ava { height: auto !important; max-height: 200px; object-fit: contain; }
 .top { position: relative; }
 .langsw { position: absolute; top: 4px; right: 6px; z-index: 6; padding: 1px 6px; font: bold 10px Verdana, Tahoma, sans-serif; text-decoration: none;
   color: var(--link); background: var(--panel); border: 1px solid var(--line); }
+.tosite { right: 36px; }
+.tosite[hidden] { display: none; }
 .langsw:hover { background: var(--link); color: var(--on-link); }
