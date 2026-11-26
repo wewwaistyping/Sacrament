@@ -1,0 +1,2 @@
+:HL["/Sacrament/_next/static/chunks/05-2.eh~v6~5p.css","style"]
+0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"locale","param":{"type":"d","key":"ru","siblings":null},"prefetchHints":0,"slots":{"children":{"name":"setting","param":null,"prefetchHints":0,"slots":{"children":{"name":"lore","param":null,"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}}}}}},"staleTime":300,"buildId":"Rv_VpDKtknNWkTuTQ27mR"}

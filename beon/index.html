@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<script>window.BEON_BASE = "";</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BeOn – дневники</title>
+<link rel="stylesheet" href="style.css?v=19">
+<link rel="stylesheet" href="beon2007.css?v=6">
+</head>
+<body>
+<div id="app">
+  <header class="top b7-top">
+    <a href="#" id="langsw" class="langsw">EN</a>
+    <a class="logo b7-box" href="#/"><span class="glitter">BeOn</span><small>Привет, Гость</small></a>
+    <ul class="menu b7-menu" id="menu">
+      <li><a href="#/">Что почитать?</a></li>
+      <li><a href="#/who">Кто, Где, Когда</a></li>
+      <li><a href="#/people">Поиск пользователей</a></li>
+      <li><a href="#/people?online=1">В онлайне</a></li>
+      <li><a href="#/comms">Сообщества</a></li>
+      <li><a href="#" data-random>Случайный дневник</a></li>
+      <li><a href="#/">Мой дневник</a></li>
+      <li><a href="#/tests">Тесты</a></li>
+      <li><a href="#/horo">Гороскоп</a></li>
+    </ul>
+    <div class="nyi-msg" id="nyi" hidden>Эта функция еще не реализована.</div>
+  </header>
+  <nav class="nav" id="nav">
+    <a href="#/" data-r="home">BeOn</a>
+    <a href="#/who" data-r="who">Кто, Где, Когда</a>
+    <a href="#/people" data-r="people">Пользователи</a>
+    <a href="#/comms" data-r="comms">Сообщества</a>
+    <a href="#/tests" data-r="tests">Тесты</a>
+    <a href="#/horo" data-r="horo">Гороскоп</a>
+  </nav>
+  <div id="band"></div>
+  <div class="cols b7-cols">
+    <main class="main b7-main" id="main"></main>
+    <aside class="side b7-side" id="side"></aside>
+  </div>
+  <footer class="foot">Copyright © 2001–2007 BeOn</footer>
+</div>
+<div id="dbg" hidden></div>
+<script>
+/* язык: ?lang=en, потом с какой страницы основного сайта пришли (/en/ или /ru/), потом прошлый выбор; иначе русский */
+(function () {
+  var l = new URLSearchParams(location.search).get('lang') || window.BEON_LANG;
+  if (!l) { try { var m = /^\/(en|ru)(\/|$)/.exec(new URL(document.referrer).pathname); if (m) l = m[1]; } catch (e) {} }
+  if (!l) { try { l = localStorage.getItem('beon-lang'); } catch (e) {} }
+  l = l === 'en' ? 'en' : 'ru';
+  window.BEON_LANG = l; document.documentElement.lang = l;
+  var v = '23', b = window.BEON_BASE || '';
+  document.write('<script src="' + b + (l === 'en' ? 'data.en.js' : 'data.js') + '?v=' + v + '"><\/script>');
+  document.write('<script src="' + b + (l === 'en' ? 'tests_en.js' : 'tests.js') + '?v=' + v + '"><\/script>');
+})();
+</script>
+<script src="config.js?v=2"></script>
+<script src="app.js?v=34"></script>
+</body>
+</html>

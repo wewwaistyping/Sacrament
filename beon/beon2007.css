@@ -1,0 +1,215 @@
+/* Каркас дневника как на беоне в августе 2007 (по снимкам из веб-архива).
+   Работает, когда у body (или у обёртки в витрине) класс b7. Свой CSS энтузиастов: класс x-<id> рядом.
+   Цвета человека лежат в extras.json (people.<id>.skin) и приходят переменными:
+   --page фон страницы · --hbox/--htext плашка с названием · --strip/--striptext полоса · --day/--daytext плашка дня
+   --side/--sidetext/--sidelink колонка · --post/--text запись · --title заголовок записи · --link ссылки · --small мелкий текст
+   Оранжевая "О себе:" и зелёные блоки не перекрашивались ни у кого.
+
+   Для телефонов: только системные шрифты, ничего не двигается, градиентов нет (кроме названия у Евы),
+   колонка уходит под записи, картинки дневника грузятся, только когда открыт этот дневник. */
+
+.b7 { --page: #ffffff; --hbox: #ffffff; --htext: #000000; --strip: #ffffff; --striptext: #000000; --day: #ffffff; --daytext: #000000;
+      --side: #ffffff; --sidetext: #333333; --sidelink: #1a4fb5; --post: #ffffff; --text: #000000; --title: #1a4fb5; --link: #1a4fb5; --small: #666666;
+      background-color: var(--page); background-image: none; color: var(--text); font: 12px/1.4 Tahoma, Verdana, sans-serif; }
+.b7 a { color: var(--link); }
+
+/* шапка: цветная плашка с названием + белое меню */
+.b7 .b7-top { display: flex; flex-wrap: nowrap; align-items: stretch; gap: 0; margin: 6px 6px 0; padding: 0; background: #fff; border: 0; }
+.b7 .b7-box { flex: none; display: flex; flex-direction: column; justify-content: center; align-items: center; width: 24%; min-width: 150px; padding: 10px 8px; text-align: center;
+  background: var(--hbox); color: var(--htext); border-radius: 0 0 14px 0; text-decoration: none; }
+.b7 .b7-box b { display: block; max-width: none; font: normal 16px/1.2 Tahoma, sans-serif; color: inherit; }
+.b7 .b7-box span { display: block; font-size: 11px; color: inherit; }
+.b7 .b7-box small { margin-top: 2px; font-size: 9px; font-weight: bold; color: inherit; }
+.b7 .b7-menu { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 1px 8px; margin: 0; padding: 10px 14px; list-style: none;
+  font-size: 10px; background: #fff; border: 0; border-radius: 0; align-content: center; }
+.b7 .b7-menu li::before { content: "\2022  "; color: #000; }
+.b7 .b7-menu a { color: #1a4fb5; }
+.b7 .nyi-msg { position: absolute; left: 6px; right: 6px; margin-top: 2px; width: auto; background: #fff; color: #555; border: 1px dashed #999; z-index: 6; }
+.b7 .nav { display: none; }
+.b7 .b7-get { margin: 10px 6px; padding: 3px; text-align: center; font-size: 14px; border-top: 1px solid rgba(255, 255, 255, .7); border-bottom: 1px solid rgba(255, 255, 255, .7); }
+.b7 .b7-strip { display: flex; justify-content: space-between; gap: 10px; margin: 0 6px 8px; padding: 2px 4px; background: var(--strip); color: var(--striptext); font-size: 11px; }
+.b7 .b7-strip a { color: inherit; }
+
+/* две колонки: "О себе" слева, дневник справа. Всегда. */
+.b7 .b7-cols { display: grid; grid-template-columns: 26% minmax(0, 1fr); gap: 10px; padding: 0 6px 8px; }
+.b7 .b7-side { order: -1; align-self: start; min-width: 0; }
+.b7 .b7-main { min-width: 0; }
+.b7 .b7-blk { margin-bottom: 8px; background: var(--side); color: var(--sidetext); }
+.b7 .b7-blk a { color: var(--sidelink); }
+.b7 .b7-h { padding: 2px 5px; background: #f58220; color: #fff; font-weight: bold; font-size: 11px; }
+.b7 .b7-h.g { background: #6aa82a; }
+.b7 .b7-in { padding: 8px 6px; font-size: 11px; word-wrap: break-word; }
+.b7 .b7-pic { display: grid; place-items: center; width: 100px; height: 120px; margin: 2px auto 4px; overflow: hidden; background: #b8b8b8; color: #fff; font: bold 34px Georgia, serif; border: 1px solid rgba(0, 0, 0, .3); text-decoration: none; }
+.b7 .b7-pic img, .b7 .b7-ava img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.b7 .b7-cap { margin: 0 0 8px; text-align: center; font-size: 10px; opacity: .8; }
+.b7 .b7-about { margin-bottom: 6px; opacity: .9; }
+.b7 .b7-int { font-size: 10px; margin-bottom: 6px; }
+.b7 .b7-player { margin: 4px 0 8px; padding: 5px; background: #fff; color: #888; text-align: center; font-size: 10px; border: 1px solid #ccc; }
+.b7 .b7-links a { display: block; margin: 5px 0; }
+.b7 .b7-stat { margin-top: 6px; }
+.b7 .b7-stat small { font-size: 10px; }
+.b7 .b7-rss { margin-top: 6px; font-size: 9px; }
+.b7 .b7-rss u { text-decoration: none; display: inline-block; padding: 0 3px; margin-right: 3px; background: #f58220; color: #fff; font-weight: bold; }
+.b7 .b7-list { margin: 0; padding: 0; list-style: none; }
+.b7 .b7-list li { padding: 3px 0; border-bottom: 1px dotted rgba(128, 128, 128, .5); }
+.b7 .b7-list li:last-child { border-bottom: 0; }
+.b7 .b7-list .t { font-size: 10px; opacity: .7; }
+.b7 .b7-list div { opacity: .75; }
+.b7 .dsearch input { background: #fff; color: #000; border: 1px solid #999; }
+.b7 .dsearch button, .b7 .arch { background: #eee; color: #000; border: 1px solid #999; }
+.b7 .gift { background: rgba(128, 128, 128, .15); border-color: rgba(128, 128, 128, .6); }
+.b7 .gift b { color: inherit; } .b7 .gift small { color: inherit; opacity: .75; }
+.b7 .inline-msg { background: #fff; color: #555; border-color: #999; }
+
+/* дневник */
+.b7 .b7-day { margin: 0 0 8px; padding: 1px 4px; background: var(--day); color: var(--daytext); font-size: 12px; }
+.b7 .b7-day b { font-size: 15px; font-weight: normal; }
+.b7 .b7-post { margin: 0 0 12px; padding: 2px 4px 4px; background: var(--post); color: var(--text); }
+.b7 .b7-post.fresh { animation: fresh 2.2s ease-out; }
+.b7 .b7-ttl { font-size: 16px; word-wrap: break-word; }
+.b7 .b7-ttl > a { color: var(--title); }
+.b7 .b7-ttl small { font-size: 10px; color: var(--small); white-space: nowrap; }
+.b7 .b7-ttl small a { color: var(--link); }
+.b7 .b7-body { display: flex; gap: 6px; margin-top: 3px; }
+.b7 .b7-avc { flex: none; width: 62px; }
+.b7 .b7-ava { display: grid; place-items: center; width: 62px; height: 78px; overflow: hidden; background: #b8b8b8; color: #fff; font: bold 22px Georgia, serif; text-decoration: none; }
+.b7 .b7-avc .b7-cap { margin: 2px 0 0; font-size: 9px; line-height: 1.2; color: var(--small); word-wrap: break-word; }
+.b7 .b7-x { flex: 1; min-width: 0; white-space: pre-wrap; word-wrap: break-word; font: 12px/1.5 Verdana, Tahoma, sans-serif; }
+.b7 .b7-x img { display: block; max-width: 100%; margin: 8px 0; }
+.b7 .b7-x .cut { display: block; margin-top: 8px; font-weight: bold; }
+.b7 .b7-x .imgtodo { border-color: var(--small); color: var(--small); }
+.b7 .b7-meta { margin: 6px 0 0 68px; font-size: 10px; color: var(--small); }
+.b7 .b7-foot { display: flex; justify-content: space-between; gap: 8px; margin: 3px 0 0 68px; font-size: 10px; }
+.b7 .b7-lock { margin: 2px 0; font-size: 10px; color: var(--small); }
+.b7 .b7-post.deleted .b7-ttl { font-style: italic; font-size: 13px; color: var(--small); }
+.b7 .b7-post.pin { outline: 1px solid var(--title); }
+.b7 .b7-pn { display: flex; justify-content: space-between; gap: 10px; margin: -4px 0 10px; font-size: 11px; }
+.b7 .b7-pn a { max-width: 48%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.b7 .b7-cmt .b7-ava { width: 40px; height: 50px; font-size: 15px; }
+.b7 .b7-cmt .b7-avc { width: 46px; }
+.b7 .b7-cmt .b7-ttl { font-size: 11px; }
+.b7 .b7-sign { font: italic 10px Tahoma, sans-serif; color: var(--small); }
+.b7 .b7-main > .blk { border-color: var(--small); }
+.b7 .foot { color: var(--small); }
+.b7 .kbtn { color: #fff; }
+
+@media (max-width: 760px) {
+  .b7 { font-size: 13px; }
+  .b7 .b7-top { display: block; margin: 0; }
+  .b7 .b7-box { width: 100%; border-radius: 0; }
+  .b7 .b7-menu { display: none; }
+  .b7 .b7-cols { grid-template-columns: 1fr; }
+  .b7 .b7-side { order: 2; }
+  .b7 .b7-ttl { font-size: 18px; } .b7 .b7-ttl small { font-size: 11px; }
+  .b7 .b7-x { font-size: 14px; line-height: 1.55; }
+  .b7 .b7-meta, .b7 .b7-foot { margin-left: 0; font-size: 12px; }
+  .b7 .b7-in { font-size: 13px; } .b7 .b7-day { font-size: 13px; }
+}
+
+/* ================= энтузиасты: поверх настроек у них свой CSS ================= */
+
+/* Изя: программист. Записи и блоки как окна, меню спрятано, всё моноширинное */
+.b7.x-izya, .x-izya .b7-x { font-family: "Lucida Console", Monaco, Consolas, monospace; }
+.x-izya { text-transform: lowercase; }
+.x-izya .b7-menu, .x-izya .b7-get { display: none; }
+.x-izya .b7-top { background: none; justify-content: center; margin-bottom: 10px; }
+.x-izya .b7-box { width: auto; background: none; border: 1px solid #b6ff00; border-radius: 0; padding: 6px 30px; }
+.x-izya .b7-box b { font: bold 22px "Lucida Console", monospace; letter-spacing: 8px; }
+.x-izya .b7-blk { background: rgba(18, 0, 36, .75); border: 1px solid #b6ff00; }
+.x-izya .b7-h, .x-izya .b7-h.g { background: #7a00ff; color: #b6ff00; font-weight: normal; }
+.x-izya .b7-h::before { content: "[x] "; }
+.x-izya .b7-post { background: rgba(18, 0, 36, .75); border: 1px solid #b6ff00; padding: 0 0 6px; }
+.x-izya .b7-post::before { content: "[x] [_] [o]   запись.exe"; display: block; padding: 2px 8px; margin-bottom: 4px; background: #7a00ff; color: #efe6ff; font-size: 10px; letter-spacing: 1px; }
+.x-izya .b7-cmt::before { content: "[x]   ответ.exe"; }
+.x-izya .b7-ttl, .x-izya .b7-body, .x-izya .b7-meta, .x-izya .b7-foot, .x-izya .b7-lock { padding: 0 8px; }
+.x-izya .b7-pic, .x-izya .b7-ava { border: 1px solid #b6ff00; background: #2a0052; color: #b6ff00; }
+.x-izya .b7-day { background: none; border-bottom: 1px dashed #b6ff00; }
+.x-izya .b7-day::before { content: "~/ "; }
+
+/* Ева: ей всё сделал Изя. Пунктирные рамки, записи зигзагом, радужное название (единственный градиент) */
+.b7.x-eva, .x-eva .b7-x { font-family: "Comic Sans MS", "Chalkboard SE", cursive; }
+.x-eva .b7-box b { font: bold 19px "Comic Sans MS", "Chalkboard SE", cursive; color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-image: linear-gradient(90deg, #ff00aa, #ffe600, #39ff14, #00e5ff, #ff00aa); }
+.x-eva .b7-blk { border: 3px dashed #39ff14; }
+.x-eva .b7-blk + .b7-blk { border-color: #ff00aa; }
+.x-eva .b7-h { background: #39ff14; color: #000; text-align: center; }
+.x-eva .b7-h.g { background: #ff00aa; color: #fff; }
+.x-eva .b7-post { border: 3px dashed #ff00aa; border-radius: 16px 0 16px 0; padding: 6px 8px; }
+.x-eva .b7-post:nth-of-type(even) { border-color: #39ff14; border-radius: 0 16px 0 16px; }
+.x-eva .b7-post:nth-of-type(even) .b7-body { flex-direction: row-reverse; }
+.x-eva .b7-post:nth-of-type(even) .b7-ttl { text-align: right; }
+.x-eva .b7-post:nth-of-type(even) .b7-meta, .x-eva .b7-post:nth-of-type(even) .b7-foot { margin: 6px 68px 0 0; }
+.x-eva .b7-ava, .x-eva .b7-pic { border: 3px solid #39ff14; border-radius: 10px; background: #ff00aa; }
+.x-eva .b7-day { text-align: center; border-radius: 10px; }
+.x-eva .b7-day::before, .x-eva .b7-day::after { content: " =* "; }
+@media (max-width: 760px) { .x-eva .b7-post:nth-of-type(even) .b7-meta, .x-eva .b7-post:nth-of-type(even) .b7-foot { margin: 6px 0 0; } }
+
+/* Лев: терминал, запись как строка лога */
+.b7.x-lev, .x-lev .b7-x { font-family: "Lucida Console", Monaco, Consolas, monospace; }
+.x-lev .b7-post { border-left: 2px solid #2ff3ff; padding-left: 8px; }
+.x-lev .b7-ttl { font-size: 13px; letter-spacing: 1px; }
+.x-lev .b7-ttl > a { text-decoration: none; }
+.x-lev .b7-ttl::before { content: "> "; color: #2ff3ff; }
+.x-lev .b7-h, .x-lev .b7-h.g { background: none; color: #2ff3ff; font-weight: normal; text-transform: uppercase; letter-spacing: 2px; border-bottom: 1px solid #2ff3ff; }
+.x-lev .b7-h::before { content: "[ "; } .x-lev .b7-h::after { content: " ]"; }
+.x-lev .b7-blk { border: 1px solid #0b4cff; }
+.x-lev .b7-pic { background: #03060c; border: 1px solid #2ff3ff; color: #2ff3ff; }
+.x-lev .b7-day::before { content: "## "; }
+
+/* Ясень: стандартный каркас, только засечки */
+.b7.x-yasen, .x-yasen .b7-x { font-family: Georgia, "Times New Roman", serif; }
+.x-yasen .b7-x { font-size: 13px; line-height: 1.7; }
+.x-yasen .b7-post { padding: 8px 14px 10px; }
+.x-yasen .b7-ttl { font: 18px/1.25 Georgia, serif; } .x-yasen .b7-ttl > a { text-decoration: none; }
+
+/* мелочи отдельным людям: шрифт и выравнивание, каркас не трогают */
+.x-lenya, .x-lenya .b7-x { text-transform: uppercase; font-weight: bold; }
+.x-lenya .b7-ttl { font: 20px/1.1 Impact, "Arial Black", sans-serif; letter-spacing: 1px; }
+.x-lenya .b7-ttl > a::before { content: "\\m/ "; }
+.x-lenya .b7-box b { font: 22px Impact, "Arial Black", sans-serif; }
+.b7.x-kara, .x-kara .b7-x, .b7.x-natasha, .x-natasha .b7-x, .b7.x-kirill, .x-kirill .b7-x, .b7.x-mi, .x-mi .b7-x, .b7.x-izzy, .x-izzy .b7-x, .b7.x-lena, .x-lena .b7-x
+  { font-family: "Comic Sans MS", "Chalkboard SE", cursive; }
+.x-kara .b7-post { border-radius: 14px; padding: 6px 10px; }
+.x-kara .b7-ava, .x-kara .b7-pic { border-radius: 12px; }
+.x-natasha .b7-x, .x-kirill .b7-x, .x-mi .b7-x, .x-slava .b7-x, .x-sasha .b7-x { text-align: center; }
+.x-slava .b7-x { font-style: italic; text-transform: lowercase; }
+.x-kaori .b7-x, .x-kaori .b7-ttl { text-transform: lowercase; }
+.x-mads .b7-ttl { font: bold 22px/1.1 Georgia, serif; }
+.x-mads .b7-x { font: 13px/1.6 Georgia, serif; text-align: justify; }
+.b7.x-dina, .x-dina .b7-x { font-family: "Times New Roman", Times, serif; }
+.b7.x-wyatt, .x-wyatt .b7-x, .b7.x-tasya, .x-tasya .b7-x, .b7.x-faina, .x-faina .b7-x, .b7.x-matvey, .x-matvey .b7-x { font-family: "Courier New", Courier, monospace; }
+
+/* аватарки как на беоне: ширина 100, высота своя (до ~200), без обрезки */
+.b7 .b7-avc { width: 100px; }
+.b7 .b7-ava { width: 100px; height: 120px; }
+.b7 .b7-pic:has(img), .b7 .b7-ava:has(img) { height: auto; background: none; }
+.b7 .b7-pic img, .b7 .b7-ava img { height: auto; max-height: 200px; object-fit: contain; }
+.b7 .b7-cmt .b7-avc { width: 50px; }
+.b7 .b7-cmt .b7-ava { width: 50px; height: 60px; }
+@media (max-width: 760px) {
+  .b7 .b7-avc { width: 64px; }
+  .b7 .b7-ava { width: 64px; height: 78px; }
+  .b7 .b7-cmt .b7-avc, .b7 .b7-cmt .b7-ava { width: 40px; }
+  .b7 .b7-cmt .b7-ava { height: 50px; }
+}
+/* фотки в постах как с мыльницы 2007-го: не шире 480 */
+.b7 .b7-x img { max-width: min(100%, 480px); height: auto; }
+
+/* несколько картинок в посте – рядком, как пачки аватарок */
+.pics { display: flex; flex-wrap: wrap; gap: 4px; align-items: flex-start; margin-top: 6px; }
+.pics img, .b7 .b7-x .pics img { display: inline-block; margin: 0; max-width: min(100%, 480px); height: auto; }
+
+.b7 .b7-x img, .x img, .pics img { cursor: zoom-in; }
+.b7 .b7-x img.zoom, .x img.zoom, .pics img.zoom, .b7 .b7-x .pics img.zoom { display: block; width: 100%; max-width: 100%; height: auto; margin: 6px 0; cursor: zoom-out; image-rendering: auto; }
+
+/* artgirl: дневник девочки, которая "мне 18" – Comic Sans, звёздочки, блёстки, сердечки */
+.b7.x-artgirl, .x-artgirl .b7-x { font-family: "Comic Sans MS", "Chalkboard SE", cursive; }
+.b7.x-artgirl { background-image: radial-gradient(circle, #fff 1.2px, transparent 1.8px), radial-gradient(circle, #ff99dd 1px, transparent 1.6px);
+  background-size: 22px 22px, 34px 34px; background-position: 0 0, 11px 17px; }
+.x-artgirl .b7-box b { font: bold 20px "Comic Sans MS", cursive; color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-image: linear-gradient(90deg, #ff3399, #9933ff, #33ccff, #ff3399); background-size: 300% 100%; animation: glit 3s linear infinite; }
+.x-artgirl .b7-h::before { content: "~*~ "; }
+.x-artgirl .b7-h::after { content: " ~*~"; }
+.x-artgirl .b7-post { border: 2px dotted #ff66cc; }
+.x-artgirl .b7-ttl::before { content: "♥ "; color: #ff3399; }
+.x-artgirl .b7-day::before { content: "☆ "; }
