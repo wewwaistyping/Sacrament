@@ -50,7 +50,7 @@
   if (!l) { try { l = localStorage.getItem('beon-lang'); } catch (e) {} }
   l = l === 'en' ? 'en' : 'ru';
   window.BEON_LANG = l; document.documentElement.lang = l;
-  var v = '34', b = window.BEON_BASE || '';
+  var v = '35', b = window.BEON_BASE || '';
   document.write('<script src="' + b + (l === 'en' ? 'data.en.js' : 'data.js') + '?v=' + v + '"><\/script>');
   document.write('<script src="' + b + (l === 'en' ? 'tests_en.js' : 'tests.js') + '?v=' + v + '"><\/script>');
 })();
