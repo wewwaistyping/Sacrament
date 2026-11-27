@@ -19,7 +19,6 @@ body {
 a { color: var(--link); }
 #app { max-width: 1020px; margin: 0 auto; padding: 0 0 40px; }
 
-/* шапка */
 .top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; padding: 14px 14px 12px; border-bottom: 2px solid var(--link);
   background: color-mix(in srgb, var(--panel) 60%, transparent); }
 .logo { display: flex; flex-direction: column; align-items: center; text-decoration: none; flex: none; }
@@ -48,14 +47,12 @@ a { color: var(--link); }
 .cols { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 12px; padding: 12px; }
 .main, .side { min-width: 0; }
 
-/* блоки */
 .blk { background: var(--panel); border: 1px solid var(--line); margin-bottom: 12px; }
 .blk > h3 { margin: 0; padding: 4px 10px; background: var(--head); color: var(--on-head); font-size: 12px; }
 .blk > .in { padding: 8px 10px; }
 .day { margin: 14px 0 6px; font-weight: bold; color: var(--title); font-size: 13px; }
 .day:first-child { margin-top: 0; }
 
-/* пост */
 .post { background: var(--panel); border: 1px solid var(--line); margin-bottom: 12px; }
 .post.fresh { animation: fresh 2.2s ease-out; }
 @keyframes fresh { 0% { box-shadow: 0 0 0 2px var(--link); opacity: .2; } 30% { opacity: 1; } 100% { box-shadow: 0 0 0 0 transparent; } }
@@ -86,14 +83,12 @@ a { color: var(--link); }
 .kbtn { display: inline-block; margin-top: 6px; padding: 8px 16px; background: var(--link); color: var(--on-link); font-weight: bold; text-decoration: none; border: 1px solid #000; }
 .inline-msg { margin-top: 6px; padding: 6px 10px; border: 1px dashed var(--line); color: var(--mute); font-size: 12px; }
 
-/* комменты */
 .cmt { display: flex; gap: 8px; padding: 8px 10px; border-top: 1px solid var(--line); }
 .cmt .c { min-width: 0; flex: 1; }
 .cmt .re { color: var(--mute); font-size: 11px; }
 .cmt .x { margin-top: 3px; font: 13px/1.5 var(--f-read); white-space: pre-wrap; word-wrap: break-word; }
 .cmt.fresh { animation: fresh 2.2s ease-out; }
 
-/* сайдбар */
 .who-l { margin: 0; padding: 0; list-style: none; font-size: 11px; }
 .who-l li { padding: 4px 0; border-bottom: 1px dotted var(--line); }
 .who-l li:last-child { border-bottom: 0; }
@@ -105,7 +100,6 @@ a { color: var(--link); }
 .status-on { color: #3c3; font-weight: bold; }
 .more { display: block; width: 100%; padding: 8px; background: var(--panel2); border: 1px solid var(--line); color: var(--link); font: bold 12px var(--f); cursor: pointer; }
 
-/* люди */
 .ppl { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
 .ppl .pp { display: flex; gap: 8px; align-items: center; padding: 6px; background: var(--panel); border: 1px solid var(--line); text-decoration: none; }
 .ppl small { display: block; color: var(--mute); }
@@ -128,7 +122,6 @@ a { color: var(--link); }
 .pager { margin: 12px 0; padding: 8px 10px; background: var(--panel2); border: 1px solid var(--line); font: 12px var(--f); text-align: center; word-spacing: 4px; }
 .pager b { color: var(--text); }
 
-/* --- то, что подсмотрено у настоящего беона --- */
 .mute { color: var(--mute); font-size: 11px; }
 .crumb { margin: 0 0 8px; font-size: 11px; color: var(--mute); }
 .dhead { margin: 0 0 10px; font: 17px/1.3 var(--f-read); color: var(--title); }
@@ -181,11 +174,9 @@ a { color: var(--link); }
 .tags { line-height: 1.9; }
 .tags div { margin-top: 4px; font-size: 11px; }
 
-/* картинки-аватарки не режем: ширина по рамке, высота своя */
 img.ava { height: auto !important; max-height: 200px; object-fit: contain; }
 .post .body img { max-width: min(100%, 480px); height: auto; }
 
-/* несколько картинок в посте – рядком, как пачки аватарок */
 .pics { display: flex; flex-wrap: wrap; gap: 4px; align-items: flex-start; margin-top: 6px; }
 .pics img, .b7 .b7-x .pics img { display: inline-block; margin: 0; max-width: min(100%, 480px); height: auto; }
 
@@ -195,11 +186,9 @@ img.ava { height: auto !important; max-height: 200px; object-fit: contain; }
 .ppl .pp > span { min-width: 0; }
 .ppl .pp a { overflow-wrap: anywhere; word-break: break-word; }
 
-/* цветок у ника основного каста */
 .fl { width: 16px; height: 16px; margin-left: 3px; vertical-align: -3px; }
 .nb { white-space: nowrap; }
 
-/* тесты и гороскоп */
 .tl-cats { font-size: 11px; line-height: 1.9; }
 .tl-cats a { margin-right: 6px; text-decoration: none; white-space: nowrap; }
 .tl-cats a.on { background: var(--link); color: var(--on-link); padding: 0 4px; }
@@ -223,7 +212,6 @@ img.ava { height: auto !important; max-height: 200px; object-fit: contain; }
 .tcode { width: 100%; box-sizing: border-box; height: 74px; font: 11px monospace; background: var(--panel); color: var(--text); border: 1px solid var(--line); resize: vertical; }
 .stubmsg { margin-top: 6px; padding: 6px 8px; border: 1px dashed var(--line); color: var(--mute); font-size: 12px; }
 
-/* кнопка языка, как на основном сайте: показывает другой язык */
 .top { position: relative; }
 .langsw { position: absolute; top: 4px; right: 6px; z-index: 6; padding: 1px 6px; font: bold 10px Verdana, Tahoma, sans-serif; text-decoration: none;
   color: var(--link); background: var(--panel); border: 1px solid var(--line); }
@@ -231,7 +219,6 @@ img.ava { height: auto !important; max-height: 200px; object-fit: contain; }
 .tosite[hidden] { display: none; }
 .langsw:hover { background: var(--link); color: var(--on-link); }
 
-/* плеер (музыка дневника, трек в записи): серый флеш-плеер из 2007-го, цвета свои, от темы не зависят */
 .mp3 { display: flex; align-items: center; gap: 6px; max-width: 300px; margin: 10px 0 4px; padding: 3px 7px 3px 3px; box-sizing: border-box;
   border: 1px solid #8a8a8a; border-radius: 3px; background: linear-gradient(#fbfbfb, #dcdcdc); color: #222;
   font: 10px/1.25 Tahoma, Verdana, Geneva, sans-serif; text-align: left; white-space: normal; }

@@ -43,19 +43,18 @@
   <footer class="foot">Copyright © 2001–2007 BeOn</footer>
 </div>
 <script>
-/* язык: ?lang=en, потом с какой страницы основного сайта пришли (/en/ или /ru/), потом прошлый выбор; иначе русский */
 (function () {
   var l = new URLSearchParams(location.search).get('lang') || window.BEON_LANG;
   if (!l) { try { var m = /^\/(en|ru)(\/|$)/.exec(new URL(document.referrer).pathname); if (m) l = m[1]; } catch (e) {} }
   if (!l) { try { l = localStorage.getItem('beon-lang'); } catch (e) {} }
   l = l === 'en' ? 'en' : 'ru';
   window.BEON_LANG = l; document.documentElement.lang = l;
-  var v = '35', b = window.BEON_BASE || '';
+  var v = '39', b = window.BEON_BASE || '';
   document.write('<script src="' + b + (l === 'en' ? 'data.en.js' : 'data.js') + '?v=' + v + '"><\/script>');
   document.write('<script src="' + b + (l === 'en' ? 'tests_en.js' : 'tests.js') + '?v=' + v + '"><\/script>');
 })();
 </script>
-<script src="/Sacrament/beon/config.js?v=2"></script>
-<script src="/Sacrament/beon/app.js?v=39"></script>
+<script src="/Sacrament/beon/config.js?v=3"></script>
+<script src="/Sacrament/beon/app.js?v=40"></script>
 </body>
 </html>

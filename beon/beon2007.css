@@ -1,19 +1,9 @@
-/* Каркас дневника как на беоне в августе 2007 (по снимкам из веб-архива).
-   Работает, когда у body (или у обёртки в витрине) класс b7. Свой CSS энтузиастов: класс x-<id> рядом.
-   Цвета человека лежат в extras.json (people.<id>.skin) и приходят переменными:
-   --page фон страницы · --hbox/--htext плашка с названием · --strip/--striptext полоса · --day/--daytext плашка дня
-   --side/--sidetext/--sidelink колонка · --post/--text запись · --title заголовок записи · --link ссылки · --small мелкий текст
-   Оранжевая "О себе:" и зелёные блоки не перекрашивались ни у кого.
-
-   Для телефонов: только системные шрифты, ничего не двигается, градиентов нет (кроме названия у Евы),
-   колонка уходит под записи, картинки дневника грузятся, только когда открыт этот дневник. */
 
 .b7 { --page: #ffffff; --hbox: #ffffff; --htext: #000000; --strip: #ffffff; --striptext: #000000; --day: #ffffff; --daytext: #000000;
       --side: #ffffff; --sidetext: #333333; --sidelink: #1a4fb5; --post: #ffffff; --text: #000000; --title: #1a4fb5; --link: #1a4fb5; --small: #666666;
       background-color: var(--page); background-image: none; color: var(--text); font: 12px/1.4 Tahoma, Verdana, sans-serif; }
 .b7 a { color: var(--link); }
 
-/* шапка: цветная плашка с названием + белое меню */
 .b7 .b7-top { display: flex; flex-wrap: nowrap; align-items: stretch; gap: 0; margin: 6px 6px 0; padding: 0; background: #fff; border: 0; }
 .b7 .b7-box { flex: none; display: flex; flex-direction: column; justify-content: center; align-items: center; width: 24%; min-width: 150px; padding: 10px 8px; text-align: center;
   background: var(--hbox); color: var(--htext); border-radius: 0 0 14px 0; text-decoration: none; }
@@ -30,7 +20,6 @@
 .b7 .b7-strip { display: flex; justify-content: space-between; gap: 10px; margin: 0 6px 8px; padding: 2px 4px; background: var(--strip); color: var(--striptext); font-size: 11px; }
 .b7 .b7-strip a { color: inherit; }
 
-/* две колонки: "О себе" слева, дневник справа. Всегда. */
 .b7 .b7-cols { display: grid; grid-template-columns: 26% minmax(0, 1fr); gap: 10px; padding: 0 6px 8px; }
 .b7 .b7-side { order: -1; align-self: start; min-width: 0; }
 .b7 .b7-main { min-width: 0; }
@@ -61,7 +50,6 @@
 .b7 .gift b { color: inherit; } .b7 .gift small { color: inherit; opacity: .75; }
 .b7 .inline-msg { background: #fff; color: #555; border-color: #999; }
 
-/* дневник */
 .b7 .b7-day { margin: 0 0 8px; padding: 1px 4px; background: var(--day); color: var(--daytext); font-size: 12px; }
 .b7 .b7-day b { font-size: 15px; font-weight: normal; }
 .b7 .b7-post { margin: 0 0 12px; padding: 2px 4px 4px; background: var(--post); color: var(--text); }
@@ -106,9 +94,7 @@
   .b7 .b7-in { font-size: 13px; } .b7 .b7-day { font-size: 13px; }
 }
 
-/* ================= энтузиасты: поверх настроек у них свой CSS ================= */
 
-/* Изя: программист. Записи и блоки как окна, меню спрятано, всё моноширинное */
 .b7.x-izya, .x-izya .b7-x { font-family: "Lucida Console", Monaco, Consolas, monospace; }
 .x-izya { text-transform: lowercase; }
 .x-izya .b7-menu, .x-izya .b7-get { display: none; }
@@ -126,7 +112,6 @@
 .x-izya .b7-day { background: none; border-bottom: 1px dashed #b6ff00; }
 .x-izya .b7-day::before { content: "~/ "; }
 
-/* Ева: ей всё сделал Изя. Пунктирные рамки, записи зигзагом, радужное название (единственный градиент) */
 .b7.x-eva, .x-eva .b7-x { font-family: "Comic Sans MS", "Chalkboard SE", cursive; }
 .x-eva .b7-box b { font: bold 19px "Comic Sans MS", "Chalkboard SE", cursive; color: transparent; -webkit-background-clip: text; background-clip: text;
   background-image: linear-gradient(90deg, #ff00aa, #ffe600, #39ff14, #00e5ff, #ff00aa); }
@@ -144,7 +129,6 @@
 .x-eva .b7-day::before, .x-eva .b7-day::after { content: " =* "; }
 @media (max-width: 760px) { .x-eva .b7-post:nth-of-type(even) .b7-meta, .x-eva .b7-post:nth-of-type(even) .b7-foot { margin: 6px 0 0; } }
 
-/* Лев: терминал, запись как строка лога */
 .b7.x-lev, .x-lev .b7-x { font-family: "Lucida Console", Monaco, Consolas, monospace; }
 .x-lev .b7-post { border-left: 2px solid #2ff3ff; padding-left: 8px; }
 .x-lev .b7-ttl { font-size: 13px; letter-spacing: 1px; }
@@ -156,13 +140,11 @@
 .x-lev .b7-pic { background: #03060c; border: 1px solid #2ff3ff; color: #2ff3ff; }
 .x-lev .b7-day::before { content: "## "; }
 
-/* Ясень: стандартный каркас, только засечки */
 .b7.x-yasen, .x-yasen .b7-x { font-family: Georgia, "Times New Roman", serif; }
 .x-yasen .b7-x { font-size: 13px; line-height: 1.7; }
 .x-yasen .b7-post { padding: 8px 14px 10px; }
 .x-yasen .b7-ttl { font: 18px/1.25 Georgia, serif; } .x-yasen .b7-ttl > a { text-decoration: none; }
 
-/* мелочи отдельным людям: шрифт и выравнивание, каркас не трогают */
 .x-lenya, .x-lenya .b7-x { text-transform: uppercase; font-weight: bold; }
 .x-lenya .b7-ttl { font: 20px/1.1 Impact, "Arial Black", sans-serif; letter-spacing: 1px; }
 .x-lenya .b7-ttl > a::before { content: "\\m/ "; }
@@ -179,7 +161,6 @@
 .b7.x-dina, .x-dina .b7-x { font-family: "Times New Roman", Times, serif; }
 .b7.x-wyatt, .x-wyatt .b7-x, .b7.x-tasya, .x-tasya .b7-x, .b7.x-faina, .x-faina .b7-x, .b7.x-matvey, .x-matvey .b7-x { font-family: "Courier New", Courier, monospace; }
 
-/* аватарки как на беоне: ширина 100, высота своя (до ~200), без обрезки */
 .b7 .b7-avc { width: 100px; }
 .b7 .b7-ava { width: 100px; height: 120px; }
 .b7 .b7-pic:has(img), .b7 .b7-ava:has(img) { height: auto; background: none; }
@@ -192,17 +173,14 @@
   .b7 .b7-cmt .b7-avc, .b7 .b7-cmt .b7-ava { width: 40px; }
   .b7 .b7-cmt .b7-ava { height: 50px; }
 }
-/* фотки в постах как с мыльницы 2007-го: не шире 480 */
 .b7 .b7-x img { max-width: min(100%, 480px); height: auto; }
 
-/* несколько картинок в посте – рядком, как пачки аватарок */
 .pics { display: flex; flex-wrap: wrap; gap: 4px; align-items: flex-start; margin-top: 6px; }
 .pics img, .b7 .b7-x .pics img { display: inline-block; margin: 0; max-width: min(100%, 480px); height: auto; }
 
 .b7 .b7-x img, .x img, .pics img { cursor: zoom-in; }
 .b7 .b7-x img.zoom, .x img.zoom, .pics img.zoom, .b7 .b7-x .pics img.zoom { display: block; width: 100%; max-width: 100%; height: auto; margin: 6px 0; cursor: zoom-out; image-rendering: auto; }
 
-/* artgirl: дневник девочки, которая "мне 18" – Comic Sans, звёздочки, блёстки, сердечки */
 .b7.x-artgirl, .x-artgirl .b7-x { font-family: "Comic Sans MS", "Chalkboard SE", cursive; }
 .b7.x-artgirl { background-image: radial-gradient(circle, #fff 1.2px, transparent 1.8px), radial-gradient(circle, #ff99dd 1px, transparent 1.6px);
   background-size: 22px 22px, 34px 34px; background-position: 0 0, 11px 17px; }

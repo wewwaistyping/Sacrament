@@ -1,12 +1,8 @@
 (() => {
 'use strict';
 const C = window.BEON_CONFIG;
-/* на основном сайте общие файлы лежат в /beon/, а страницы в /ru/beon/ и /en/beon/: пути к картинкам и release.json идут через префикс */
 const ASSET = v => (window.BEON_BASE || '') + v;
 
-/* ---------- язык ---------- */
-/* Русский – основной. В английской версии данные приходят уже переведёнными (data.en.js, tests_en.js),
-   а надписи интерфейса меняются по словарю TR в готовой разметке: в ней тогда нет другой кириллицы. */
 const LANG = window.BEON_LANG === 'en' ? 'en' : 'ru';
 const EN = LANG === 'en';
 const TR = {
@@ -56,7 +52,7 @@ const TR = {
   'Узнать результат': 'Get my result', 'ответь на все вопросы!!!': 'answer all the questions!!!', 'Ваш результат:': 'Your result:',
   'читать дневник &gt;&gt;': 'read the diary &gt;&gt;', 'Код для дневника (скопируй и вставь в запись):': 'Code for your diary (copy and paste into an entry):',
   'Пройти ещё раз': 'Take it again', 'Этот тест доступен только зарегистрированным пользователям.': 'This quiz is available to registered users only.',
-  'Тест:': 'Quiz:', 'Результат:': 'Result:', '▶ смотреть кассету': '▶ watch the tape',
+  'Тест:': 'Quiz:', 'Результат:': 'Result:', '▼ скачать film_2007_CAMRip_cd1.avi': '▼ download film_2007_CAMRip_cd1.avi',
 };
 const PL_EN = { 'час': ['hour', 'hours'], 'день': ['day', 'days'], 'минуту': ['minute', 'minutes'], 'комментарий': ['comment', 'comments'],
   'пользователь': ['user', 'users'], 'новую запись': ['new entry', 'new entries'] };
@@ -64,11 +60,10 @@ const TR_RE = (() => {
   const keys = Object.keys(TR).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
   return new RegExp('(^|[^А-Яа-яЁё])(' + keys.join('|') + ')(?![А-Яа-яЁё])', 'g');
 })();
-/* готовую разметку – на английский (в русской версии ничего не делает) */
 const X = html => EN ? String(html).replace(TR_RE, (m, pre, k) => pre + TR[k]) : html;
 function switchLang() {
   const other = EN ? 'ru' : 'en';
-  try { localStorage.setItem('beon-lang', other); } catch (e) { /* без памяти */ }
+  try { localStorage.setItem('beon-lang', other); } catch (e) {   }
   const m = location.pathname.match(/^(.*\/)(ru|en)(\/beon\/.*)$/);
   if (m) { location.href = m[1] + other + m[3] + location.search + location.hash; return; }
   const q = new URLSearchParams(location.search); q.set('lang', other);
@@ -153,8 +148,6 @@ const HORO_EN = [{
 }];
 const MIN = 60000, DAY = 86400000, MSK = 3 * 3600000;
 
-/* ---------- данные ---------- */
-/* текст в data.js сдвинут по кругу (build.py, ROT): латиница на 13, кириллица на 16, цифры на 5; сдвиг сам себе обратный */
 function decode(s) {
   return JSON.parse(s.replace(/[a-zA-Z0-9\u0410-\u044f]/g, ch => {
     const c = ch.charCodeAt(0);
@@ -177,11 +170,10 @@ const startMid = (() => { const t = START + MSK; return t - (t % DAY) - MSK; })(
 const [fy, fm, fd] = C.fictionStart.split('-').map(Number);
 const FIC0 = Date.UTC(fy, fm - 1, fd);
 
-/* ---------- часы ---------- */
-let offset = 0;                // сервер минус устройство
-let dbg = null;                // { base, set, rate } когда крутим время в отладке
-let dbgRelease = null;         // принудительный выход интро в отладке
-let releaseFlag = null;        // из release.json
+let offset = 0;
+let dbg = null;
+let dbgRelease = null;
+let releaseFlag = null;
 const now = () => dbg ? dbg.base + (Date.now() - dbg.set) * dbg.rate : Date.now() + offset;
 
 async function syncClock() {
@@ -190,13 +182,13 @@ async function syncClock() {
     const r = await fetch(location.pathname + '?t=' + t0, { method: 'HEAD', cache: 'no-store' });
     const d = Date.parse(r.headers.get('date'));
     if (d) offset = d + (Date.now() - t0) / 2 - Date.now();
-  } catch (e) { /* остаёмся на часах устройства */ }
+  } catch (e) {   }
 }
 async function syncRelease() {
   try {
     const r = await fetch(ASSET('release.json') + '?t=' + Date.now(), { cache: 'no-store' });
     releaseFlag = await r.json();
-  } catch (e) { /* нет файла – ничего */ }
+  } catch (e) {   }
 }
 function releaseT() {
   if (dbgRelease) return dbgRelease;
@@ -205,7 +197,6 @@ function releaseT() {
   return null;
 }
 
-/* ---------- время событий ---------- */
 function tOf(w) {
   if (!w) return Infinity;
   if (w.o != null) return START + w.o * MIN;
@@ -223,7 +214,6 @@ const cmtT = (p, c) => c.w ? tOf(c.w) : postT(p) + c.off * MIN;
 function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
-/* дата сеттинга + московские часы */
 const WD = EN ? ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] : ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
 const MON = EN ? ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
   : ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
@@ -234,7 +224,6 @@ function dayLabel(T) { const d = ficDate(T); return `${WD[d.getUTCDay()]}, ${d.g
 function shortDate(T) { const d = ficDate(T); return `${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}${YR}`; }
 function clock(T, salt) { const m = new Date(T + MSK); const s = salt ? hash(salt) % 60 : m.getUTCSeconds(); return `${p2(m.getUTCHours())}:${p2(m.getUTCMinutes())}:${p2(s)}`; }
 
-/* ---------- состояние ---------- */
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const $ = s => document.querySelector(s);
 const seen = new Set();
@@ -258,7 +247,7 @@ function inWindow(id, T) {
   return (P[id].active || []).some(([a, b]) => a <= b ? h >= a && h < b : h >= a || h < b);
 }
 const lead = (key, a, b) => (a + hash(key) % (b - a + 1)) * MIN;
-const editLead = p => lead('e' + p.id, 2, 6);            /* за сколько до записи человек "редактирует новую запись" */
+const editLead = p => lead('e' + p.id, 2, 6);
 const cmtLead = (p, c) => lead('c' + p.id + p.cm.indexOf(c), 1, 3);
 function busy(id, T) {
   for (const p of POSTS) {
@@ -293,13 +282,11 @@ function currentStatus(id, T) {
   return best;
 }
 
-/* ---------- Кто, Где, Когда ---------- */
 const SLOT = 80 * 1000;
 function whoFeed(T, n) {
   const out = [];
   const alive = Object.keys(P).filter(id => P[id].active && P[id].active.length && id !== 'author');
   const vis = visiblePosts(T).filter(p => !isDeleted(p, T) && !p.access);
-  // настоящие события
   const H3 = 3 * 3600000;
   for (const p of POSTS) {
     const pt = postT(p);
@@ -315,7 +302,6 @@ function whoFeed(T, n) {
       if (tc <= T && T - tc < H3) out.push({ t: tc, h: `${nick(c.a)} комментирует запись ${plink(p)} в ${where}` });
     }
   }
-  // фоновые
   const k0 = Math.floor(T / SLOT);
   for (let k = k0; k > k0 - n * 2; k--) {
     const r = rng(hash('slot' + k)), t = k * SLOT + Math.floor(r() * SLOT * 0.8);
@@ -335,29 +321,23 @@ function whoFeed(T, n) {
   return out.sort((a, b) => b.t - a.t).slice(0, n);
 }
 
-/* ---------- кусочки разметки ---------- */
 function ttl(p) {
   if (p.access) return '...';
   if (p.title) return p.title;
   const first = (p.x || '').split('\n').map(l => l.trim()).find(l => l && !l.startsWith('[')) || '';
   return first.length > 45 ? first.slice(0, 45).replace(/\s+\S*$/, '') + '...' : first;
 }
-// основной каст: у ника цветок персонажа, чтобы игрок отличал героев от массовки (26.11)
 const CAST_FLOWER = { wyatt: 'brugmansia', nikita: 'hyacinth', lev: 'chrysanthemum', seryoga: 'unbloomed', igor: 'aconite', ilya: 'lily',
   oleg: 'sweetpea', lenya: 'sunflower', tasya: 'thistle', dina: 'snapdragon', kara: 'crocus', bea: 'hellebore', slava: 'cosmos', yasen: 'lilac' };
 const flower = id => CAST_FLOWER[id] ? `<img class="fl" src="${ASSET('img/flowers/' + CAST_FLOWER[id] + '.svg')}" alt="">` : '';
-// цветок склеен с последней буквой ника (nowrap), чтобы не переезжал один на новую строку
 const nickFl = id => { const f = flower(id), n = P[id].nick || ''; if (!f) return esc(n); const ch = Array.from(n), last = ch.pop() || ''; return `${esc(ch.join(''))}<span class="nb">${esc(last)}${f}</span>`; };
 const nick = id => id === 'anon' ? '<span class="anon">Аноним</span>' : `<a href="#/u/${id}">${nickFl(id)}</a>`;
 const plink = p => `<a href="#/p/${p.id}">"${esc(ttl(p))}"</a>`;
-// ключ для алфавита: ник без значков по краям, без регистра
 const abcKey = id => (P[id].nick || '').replace(/[^0-9a-zа-яё]+/gi, '').toLowerCase() || (P[id].nick || '');
 const dlink = id => `<a href="#/u/${id}">${esc(P[id].diary || P[id].nick)}</a>`;
 const dlinkFl = id => { const f = flower(id); if (!f) return dlink(id); const ch = Array.from(P[id].diary || P[id].nick || ''), last = ch.pop() || ''; return `<a href="#/u/${id}">${esc(ch.join(''))}<span class="nb">${esc(last)}${f}</span></a>`; };
 const clink = id => `<a href="#/c/${id}">${esc(COMMS[id].name)}</a>`;
 const ACCESS = { friends: 'запись для друзей', users: 'запись для пользователей' };
-/* аватарки: у человека их может быть несколько (avas в cast.json).
-   У поста своя (ava: N), иначе главная на тот момент (status ... ava: N), иначе первая. */
 function mainAvaIdx(id, T) {
   let idx = 0, bt = -Infinity;
   for (const s of D.statuses) { const t = tOf(s.w); if (s.a === id && s.ava && t <= T && t > bt) { idx = Number(s.ava) - 1; bt = t; } }
@@ -376,17 +356,14 @@ function ava(id, small, T, pick) {
   if (!(i >= 0)) i = 0;
   const src = list.length ? list[i % list.length] : null;
   if (src) return `<a href="#/u/${id}"><img class="${cls}" src="${esc(ASSET(src))}" alt="" loading="lazy" decoding="async"></a>`;
-  return '';  // на беоне без аватарки не было ничего: ни буквы, ни серого квадрата
+  return '';
 }
-/* блок: аватарка + статус под ней */
 function avaCol(id, small, T, pick) {
   const st = id === 'anon' ? '' : userStatus(id, now());
   const a = ava(id, small, T, pick);
   if (!a && !st) return '';
   return `<div class="avacol${small ? ' s' : ''}">${a}${st ? `<div class="ustat">${esc(st)}</div>` : ''}</div>`;
 }
-/* кат: строка [cut] в тексте – вручную; без неё длинный пост режется сам после ~450 знаков по границе строки.
-   В ленте и в дневнике видно начало и "читать дальше", на странице записи – целиком. */
 const CUT_AUTO = 900;
 function cutText(x, full) {
   const lines = (x || '').split('\n');
@@ -399,7 +376,7 @@ function cutText(x, full) {
   return { x: lines.slice(0, i).join('\n').replace(/\s+$/, ''), more: true };
 }
 function bodyHTML(t) {
-  return esc(t).replace(/\[kasseta\]/g, `</span><a class="kbtn" href="${esc(C.kassetaUrl)}" target="_blank" rel="noopener">▶ смотреть кассету</a><span>`);
+  return esc(t).replace(/\[kasseta\]/g, `</span><a class="kbtn" href="${esc(C.kassetaUrl)}" target="_blank" rel="noopener">▼ скачать film_2007_CAMRip_cd1.avi</a><span>`);
 }
 function postHTML(p, T, opts = {}) {
   const pt = postT(p), del = isDeleted(p, T);
@@ -428,13 +405,12 @@ function postHTML(p, T, opts = {}) {
 function commentHTML(p, c, T, n) {
   const ct = cmtT(p, c), key = p.id + '|' + p.cm.indexOf(c);
   const fresh = !firstPaint && !seen.has(key) ? ' fresh' : ''; seen.add(key);
-  const sign = ''; // подписи над комментами убраны
+  const sign = '';
   return `<div class="cmt${fresh}">${avaCol(c.a, true, ct)}<div class="c"><div class="re">RE: ${esc(ttl(p))}</div>
     <div>${nick(c.a)} <span class="tm" style="color:var(--mute);font-size:11px">${shortDate(ct)} ${clock(ct, key)}</span> <span class="num">{ ${n} }</span>${T - ct < 3 * MIN ? '<span class="new">только что</span>' : ''}</div>
     ${sign}<div class="x">${esc(c.x)}</div></div></div>`;
 }
 
-/* ---------- оформление ---------- */
 const DEFAULT = { page: '#08070a', pat: 'dots', patc: '#ff4fa3', panel: '#141118', text: '#ece6f0', link: '#ff4fa3', head: '#b8186a', title: '#ffffff' };
 const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
 const lum = hex => { const n = parseInt(hex.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; };
@@ -466,10 +442,6 @@ function applyDesign(d) {
   s.setProperty('--pat', img); s.setProperty('--pat-size', size); s.setProperty('--pat-pos', pos);
 }
 
-/* ---------- плеер: музыка дневника и треки в записях ----------
-   Трек на весь сайт один: перерисовка раз в минуту его не обрывает. Ушёл со страницы, где стоит его плеер, – музыка
-   замолкает (как в 2007-м, когда страница закрывалась). Сама не включается никогда (её решение 27.11), только по кнопке ►.
-   Значение в данных: "audio/ilya/x.mp3|Исполнитель – Название|2:58" (длительность – чтобы показать до загрузки). */
 const AUD = new Audio(); AUD.preload = 'none';
 let audCur = null;
 const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -479,7 +451,6 @@ function playerHTML(v) {
   return `<div class="mp3" data-src="${esc(src)}" data-dur="${esc(dur || '0:00')}"><button type="button" class="mp3-b" data-mp3 aria-label="play"></button>`
     + `<div class="mp3-m"><div class="mp3-n">${esc(name || src.split('/').pop())}</div><div class="mp3-bar" data-seek><s></s></div></div><span class="mp3-tm">${esc(dur || '0:00')}</span></div>`;
 }
-/* плеер в записи стоит там, где кат: в ленте – после видимой части, в самой записи – между текстом и тем, что под катом */
 function bodyWithPlayer(p, cx, full) {
   const pl = playerHTML(p.audio);
   if (!pl) return `<span>${bodyHTML(cx.x)}</span>`;
@@ -515,7 +486,6 @@ document.addEventListener('click', e => {
   if (isFinite(AUD.duration)) { const r = bar.getBoundingClientRect(); AUD.currentTime = Math.max(0, Math.min(0.999, (e.clientX - r.left) / r.width)) * AUD.duration; }
 });
 
-/* картинки поста: несколько строк img: идут подряд */
 function imgsHTML(p) {
   if (!p.img) return '';
   const list = p.img.split('\n');
@@ -523,14 +493,12 @@ function imgsHTML(p) {
   return list.length > 1 ? `<div class="pics">${html}</div>` : html;
 }
 
-/* картинки в постах: клик раскрывает на всю ширину записи, второй клик сворачивает (без всплывающих окон) */
 document.addEventListener('click', e => {
   const im = e.target.closest('.b7-x img, .x img, .pics img');
   if (!im || im.closest('.b7-ava, .b7-pic, .ava')) return;
   e.preventDefault(); im.classList.toggle('zoom');
 });
 
-/* ---------- тесты (данные в tests.js) и гороскоп ---------- */
 const TL = (typeof TESTS !== 'undefined') ? TESTS : [];
 const T_BY = Object.fromEntries(TL.map(x => [x.id, x]));
 const T_KEY = 'beon-tests';
@@ -588,7 +556,7 @@ document.addEventListener('submit', e => {
     r = x.res[tied[Math.floor(Math.random() * tied.length)]];
   }
   tStore.n = tStore.n || {}; tStore.n[x.id] = (tStore.n[x.id] || 0) + 1;
-  try { localStorage.setItem(T_KEY, JSON.stringify(tStore)); } catch (err) { /* без счётчика */ }
+  try { localStorage.setItem(T_KEY, JSON.stringify(tStore)); } catch (err) {   }
   const code = `<b>Тест: <a href="http://beon.ru/tests/7-${x.id}.html">${x.title}</a></b><br>Результат: ${r.t}. "${r.d}"`;
   out.innerHTML = X(`<div class="tres"><div class="mute">Ваш результат:</div><div class="rt">${esc(r.t)}</div><div class="rd">${esc(r.d)}</div>
     ${r.u && P[r.u] ? `<p><a href="#/u/${r.u}">читать дневник &gt;&gt;</a></p>` : ''}</div>
@@ -602,7 +570,6 @@ document.addEventListener('click', e => { if (e.target.closest('[data-again]')) 
 const HORO_SIGNS = [['Овен', '21.03 – 20.04'], ['Телец', '21.04 – 21.05'], ['Близнецы', '22.05 – 21.06'], ['Рак', '22.06 – 22.07'], ['Лев', '23.07 – 23.08'], ['Дева', '24.08 – 23.09'],
   ['Весы', '24.09 – 23.10'], ['Скорпион', '24.10 – 22.11'], ['Стрелец', '23.11 – 21.12'], ['Козерог', '22.12 – 20.01'], ['Водолей', '21.01 – 19.02'], ['Рыбы', '20.02 – 20.03']];
 const HORO_KINDS = [['emo', 'Эмо-гороскоп'], ['glam', 'Гламурный'], ['rock', 'Для неформалов']];
-/* по дням ленты: 0 = пятница 14.09.2007 (27.11), 1 = суббота 15.09.2007 (28.11) */
 const HORO = [{
   emo: ['Чёлка сегодня ляжет идеально. Жаль, оценить некому: все смотрят в пол.',
     'Звёзды советуют поплакать до пар, а не после. Подводка скажет спасибо.',
@@ -689,7 +656,6 @@ function horoHTML(kind, T) {
     <div class="blk"><h3>${EN ? 'Today\'s horoscope' : 'Гороскоп на сегодня'}: ${dayLabel(T)}</h3>${tabs}<div class="in">${body}</div></div>`;
 }
 
-/* ---------- страницы ---------- */
 function route() {
   const h = location.hash.replace(/^#/, '') || '/';
   const [path, q] = h.split('?');
@@ -697,7 +663,6 @@ function route() {
   return { name: parts[0] || 'home', arg: parts[1], q: new URLSearchParams(q || '') };
 }
 
-/* ---------- счётчики и списки для боковых колонок ---------- */
 const H36 = 36 * 3600000;
 const ficKey = T => { const d = ficDate(T); return p2(d.getUTCDate()) + '.' + p2(d.getUTCMonth() + 1); };
 const regT = id => { const m = /^(\d\d)\.(\d\d)\.(\d{4})$/.exec(P[id].reg || ''); return m ? Date.UTC(+m[3], +m[2] - 1, +m[1]) : 0; };
@@ -711,7 +676,6 @@ function ago(ms) {
   const d = Math.floor(h / 24);
   return `${d} ${plural(d, 'день', 'дня', 'дней')} назад`;
 }
-/* массовка: сайт большой, наши герои – его малая часть */
 function crowdOnline(T) {
   const m = new Date(T + MSK), h = m.getUTCHours() + m.getUTCMinutes() / 60;
   const wave = 0.5 - 0.5 * Math.cos((h - 6) / 24 * 2 * Math.PI);
@@ -724,7 +688,6 @@ function onlineStats(T) {
 }
 function recentPosts(T) { const v = visiblePosts(T).filter(p => !isDeleted(p, T)); const r = v.filter(p => T - postT(p) < H36); return r.length >= 5 ? r : v; }
 
-/* "Меня читают": настоящие комменты + тихие заходы (вес из extras.json reads, плюс кто здесь комментил) */
 const commented = new Set();
 for (const p of POSTS) for (const c of p.cm) if (c.a !== 'anon') commented.add(c.a + '>' + (p.comm ? 'c:' + p.comm : p.a));
 function readW(r, key) {
@@ -752,7 +715,6 @@ function readers(key, posts, T, skip) {
     .map(r => ({ r, t: lastRead(r, key, posts, T) })).filter(x => x.t > -Infinity).sort((a, b) => b.t - a.t).slice(0, 10);
 }
 const readersHTML = (list, T) => list.length ? `<ul class="rd-l">${list.map(x => `<li><span class="t">${ago(T - x.t)}</span> ${nick(x.r)}</li>`).join('')}</ul>` : '<span class="mute">пока никто</span>';
-/* "Я читаю": куда человек ходит чаще всего */
 function reading(id) {
   const m = READS[id] || {};
   return Object.keys(P).filter(d => d !== id && d !== 'author').map(d => ({ d, w: (m[d] || 0) + (commented.has(id + '>' + d) ? 0.3 : 0) }))
@@ -778,7 +740,6 @@ function sideHome(T) {
   const onl = onIds.map(id => nick(id)).join(', ');
   const rec = recentPosts(T).filter(p => !p.access);
   const cc = p => visibleComments(p, T).length;
-  /* рейтинги */
   const got = {}, wrote = {}, commScore = {};
   for (const p of recentPosts(T)) {
     const n = cc(p);
@@ -792,7 +753,6 @@ function sideHome(T) {
   const hot = rec.filter(p => cc(p) > 0).sort((a, b) => cc(b) - cc(a)).slice(0, 5);
   const latest = rec.slice().sort((a, b) => postT(b) - postT(a)).slice(0, 5);
   const row = p => `<li><a href="#/p/${p.id}">${esc(ttl(p))}</a> <b class="cnt">${cc(p)}</b></li>`;
-  /* новые, дни рождения, случайное */
   const dayKey = ficKey(T), ficNow = ficDate(T).getTime();
   const newbies = pickN(CROWD, 4, 'new' + dayKey).map(n => `<span class="crowd">${esc(n)}</span>`)
     .concat(Object.keys(P).filter(id => regT(id) && ficNow - regT(id) < 21 * DAY && regT(id) <= ficNow).sort((a, b) => regT(b) - regT(a)).map(nick));
@@ -808,7 +768,6 @@ function sideHome(T) {
       ${poll.a.map((a, i) => { const pc = i < ws.length - 1 ? Math.round(ws[i] / sum * 100) : 100 - ws.slice(0, -1).reduce((s, w) => s + Math.round(w / sum * 100), 0); return `<div class="opt"><span>${esc(a)}</span><i style="width:${pc}%"></i><em>${pc}%</em></div>`; }).join('')}
       <small>Проголосовало: ${300 + hash(poll.q) % 2400}</small> ${inlineStub('голосовать')} | ${inlineStub('все опросы &gt;')}</div></div>`;
   }
-  /* случайная дуэль, теги, форумы, блог разработки */
   const duels = D.duels || [], duel = duels.length ? duels[hash('rd' + slot) % duels.length] : null;
   let duelHTML = '';
   if (duel) {
@@ -825,7 +784,6 @@ function sideHome(T) {
   const news = D.news || [];
   const newsHTML = news.length ? `<div class="blk"><h3>Блог разработки BeOn</h3><div class="in"><div class="mute">Последние обновления</div><ul class="top-l">${news.map(n => `<li><span class="t mute">${esc(n.d)}</span> <a href="#" class="nyi">${esc(n.t)}</a></li>`).join('')}</ul></div></div>` : '';
   const who5 = whoFeed(T, 5).map(e => `<li><span class="t">${clock(e.t)}</span> ${e.h}</li>`).join('');
-  /* порядок блоков как на беоне */
   return `<div class="blk greet"><div class="in"><b>Привет, Гость!</b><div>${inlineStub('Вход')} | ${inlineStub('Регистрация')} | ${inlineStub('Забыли пароль?')}</div></div></div>
     <div class="blk"><h3>Рейтинг пользователей</h3><div class="in">${topU.length ? `<ol class="rate">${topU.map((id, i) => `<li>${i === 0 ? ava(id, true, T) : ''}<span>${nick(id)}<small>${dlink(id)}</small></span></li>`).join('')}</ol>` : '–'}<a href="#" class="nyi">Как стать лидером?</a></div></div>
     ${topComm.length ? `<div class="blk"><h3>Рейтинг сообществ</h3><div class="in"><ol class="rate plain">${topComm.map(c => `<li><span>${clink(c)}</span></li>`).join('')}</ol><a href="#/comms">подробнее &gt;&gt;</a></div></div>` : ''}
@@ -845,7 +803,6 @@ function sideHome(T) {
     ${newsHTML}`;
 }
 
-/* боковая колонка дневника */
 const MONN = EN ? ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] : ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
 function monthsHTML(from, T) {
   const d = ficDate(T), out = [];
@@ -889,7 +846,6 @@ function sideComm(cid, T) {
     <div class="blk"><h3>Сообщество читают:</h3><div class="in">${readersHTML(rd, T)}</div></div>
     ${lc ? `<div class="blk"><h3>Последние комментарии</h3><div class="in"><ul class="lc-l">${lc}</ul></div></div>` : ''}`;
 }
-/* страница "ещё обо мне" */
 function profileHTML(id, T) {
   const pp = P[id], fr = friendsOf(id, T), gifts = giftsOf(id, T), cm = commsOf(id), iread = reading(id);
   const posts = POSTS.filter(p => p.a === id && postT(p) <= T);
@@ -928,12 +884,10 @@ function oldPagesHTML(pages) {
   return `<div class="pager"><b>1</b> ${nums.join(' ')} <a href="#" class="nyi">старее »</a></div>`;
 }
 const homeLogo = `<span class="glitter">BeOn</span><small>Привет, Гость</small>`;
-/* ---------- дневник в каркасе беона 2007 (beon2007.css) ---------- */
 const DEF7 = { page: '#ffffff', hbox: '#ffffff', htext: '#000000', strip: '#ffffff', striptext: '#000000', day: '#ffffff', daytext: '#000000',
   side: '#ffffff', sidetext: '#333333', sidelink: '#1a4fb5', post: '#ffffff', text: '#000000', title: '#1a4fb5', link: '#1a4fb5', small: '#666666' };
 const hex6 = c => /^#[0-9a-f]{3}$/i.test(c) ? '#' + c[1] + c[1] + c[2] + c[2] + c[3] + c[3] : c;
 const skinOf = id => ({ ...DEF7, ...(P[id].skin || {}) });
-/* у сообществ своих настроек нет: берём цвета из design */
 function skinOfComm(d) {
   const on = lum(d.head) > 0.6 ? '#111111' : '#ffffff';
   return { page: d.page, hbox: d.head, htext: on, strip: d.panel, striptext: d.text, day: d.head, daytext: on,
@@ -941,7 +895,6 @@ function skinOfComm(d) {
 }
 function applySkin(sk) {
   for (const k in DEF7) document.body.style.setProperty('--' + k, sk[k]);
-  /* старые переменные тоже подгоняем, чтобы блоки профиля и подсказки не выбивались */
   applyDesign({ page: hex6(sk.page), pat: 'none', patc: '#000000', panel: hex6(sk.post), text: hex6(sk.text), link: hex6(sk.link), head: '#f58220', title: hex6(sk.title) });
 }
 function clearSkin() { for (const k in DEF7) document.body.style.removeProperty('--' + k); }
@@ -953,7 +906,7 @@ function ava7(id, T, pick, big) {
   let i = pick != null ? Number(pick) - 1 : mainAvaIdx(id, T == null ? now() : T);
   if (!(i >= 0)) i = 0;
   const src = big && pp.photo ? pp.photo : list.length ? list[i % list.length] : null;
-  if (!src) return '';  // на беоне без аватарки не было ничего
+  if (!src) return '';
   return `<a href="#/u/${id}" class="${cls}"><img src="${esc(ASSET(src))}" alt="" loading="lazy" decoding="async"></a>`;
 }
 function avc7(id, T, pick) {
@@ -986,7 +939,7 @@ function post7(p, T, opts = {}) {
 function comment7(p, c, T, n) {
   const ct = cmtT(p, c), key = p.id + '|' + p.cm.indexOf(c);
   const fresh = !firstPaint && !seen.has(key) ? ' fresh' : ''; seen.add(key);
-  const sign = ''; // подписи над комментами убраны
+  const sign = '';
   return `<div class="b7-post b7-cmt${fresh}"><div class="b7-ttl"><small>${nick(c.a)} ${shortDate(ct)} ${clock(ct, key)} { ${n} }${T - ct < 3 * MIN ? '<span class="new">только что</span>' : ''}</small></div>
     <div class="b7-body">${avc7(c.a, ct)}<div class="b7-x">${sign}${esc(c.x)}</div></div></div>`;
 }
@@ -1005,7 +958,6 @@ function lastComments7(posts, T) {
 function side7(id, T) {
   const pp = P[id], st = currentStatus(id, T), cap = userStatus(id, T);
   const posts = POSTS.filter(p => p.a === id && postT(p) <= T);
-  /* музыка дневника появляется вместе с записью, где он её выложил (если такая запись есть) */
   const songSrc = pp.song ? pp.song.split('|')[0].trim() : '', songPost = songSrc && POSTS.find(p => p.a === id && p.audio && p.audio.split('|')[0].trim() === songSrc);
   const song = songSrc && (!songPost || postT(songPost) <= T) ? pp.song : '';
   const fr = friendsOf(id, T).slice(0, 10), gifts = giftsOf(id, T), rd = readers(id, posts, T, id), iread = reading(id), lc = lastComments7(posts, T);
@@ -1057,7 +1009,6 @@ function render() {
   let main = '', side = '', band = '', skin = null, xid = '';
   const logo = $('.logo');
 
-  /* дневник, запись, профиль, сообщество: каркас беона 2007 со своими цветами */
   if (r.name === 'u' && P[r.arg]) {
     const id = r.arg, pp = P[id]; skin = skinOf(id); xid = id;
     logo.innerHTML = X(box7(pp.diary || pp.nick, pp.sub));
@@ -1123,7 +1074,6 @@ function render() {
     side = sideHome(T);
   } else {
     logo.innerHTML = X(homeLogo);
-    /* лента как на беоне: по 20 на страницу, новые сами не вылезают – сверху плашка "показать N новых" */
     if (homeCut == null || homeCut > T) homeCut = T;
     const all = visiblePosts(T).sort((a, b) => postT(b) - postT(a));
     const shown = all.filter(p => postT(p) <= homeCut), fresh = all.length - shown.length;
@@ -1146,7 +1096,7 @@ function render() {
   window.scrollTo(0, y);
 }
 const PAGE = 20;
-let homeCut = null; /* до какого момента лента "загружена" */
+let homeCut = null;
 function pagerHTML(page, pages) {
   if (pages < 2) return '';
   const a = n => n === page ? `<b>${n}</b>` : `<a href="#/?page=${n}">${n}</a>`;
@@ -1163,7 +1113,6 @@ function groupByDay(posts, T) {
   return out;
 }
 
-/* перерисовываем только когда что-то поменялось */
 function signature(T) {
   const vis = visiblePosts(T);
   let s = vis.length + ':' + Math.floor(T / SLOT) + ':' + releaseT() + ':' + Math.floor(T / MIN);
@@ -1176,7 +1125,6 @@ function tick(force) {
   if (force || sig !== lastSig) { lastSig = sig; render(); }
 }
 
-/* ---------- клики ---------- */
 document.addEventListener('click', e => {
   const a = e.target.closest('a, button');
   if (!a) return;
@@ -1199,13 +1147,10 @@ function inlineMsg(el, text) {
   el.insertAdjacentHTML('afterend', X(`<div class="inline-msg">${text} <a href="#" class="nyi">Регистрация</a></div>`));
 }
 document.addEventListener('change', e => { if (e.target.matches('[data-arch]')) { inlineMsg(e.target, 'Архив записей доступен только зарегистрированным пользователям.'); e.target.selectedIndex = 0; } });
-/* переход в ленту с другой страницы = как свежая загрузка; листание страниц ленту не обновляет */
 let lastRoute = route().name;
 window.addEventListener('hashchange', () => { const n = route().name; if (n === 'home' && lastRoute !== 'home') homeCut = null; lastRoute = n; tick(true); window.scrollTo(0, 0); });
 
-/* ---------- старт ---------- */
 (async () => {
-  /* ссылка с основного сайта: /ru/beon/?u=wyatt открывает сразу дневник этого человека */
   const qu = new URLSearchParams(location.search).get('u');
   if (qu && P[qu] && (!location.hash || location.hash === '#' || location.hash === '#/')) history.replaceState(null, '', location.pathname + location.search + '#/u/' + qu);
   if (EN) {
