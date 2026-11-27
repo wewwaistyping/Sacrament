@@ -5,8 +5,8 @@
 <script>window.BEON_BASE = "";</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BeOn – дневники</title>
-<link rel="stylesheet" href="style.css?v=20">
-<link rel="stylesheet" href="beon2007.css?v=6">
+<link rel="stylesheet" href="style.css?v=21">
+<link rel="stylesheet" href="beon2007.css?v=7">
 </head>
 <body>
 <div id="app">
@@ -51,12 +51,12 @@
   if (!l) { try { l = localStorage.getItem('beon-lang'); } catch (e) {} }
   l = l === 'en' ? 'en' : 'ru';
   window.BEON_LANG = l; document.documentElement.lang = l;
-  var v = '24', b = window.BEON_BASE || '';
+  var v = '29', b = window.BEON_BASE || '';
   document.write('<script src="' + b + (l === 'en' ? 'data.en.js' : 'data.js') + '?v=' + v + '"><\/script>');
   document.write('<script src="' + b + (l === 'en' ? 'tests_en.js' : 'tests.js') + '?v=' + v + '"><\/script>');
 })();
 </script>
 <script src="config.js?v=2"></script>
-<script src="app.js?v=36"></script>
+<script src="app.js?v=39"></script>
 </body>
 </html>

@@ -252,3 +252,20 @@ img.ava { height: auto !important; max-height: 200px; object-fit: contain; }
 .tosite { right: 36px; }
 .tosite[hidden] { display: none; }
 .langsw:hover { background: var(--link); color: var(--on-link); }
+
+/* плеер (музыка дневника, трек в записи): серый флеш-плеер из 2007-го, цвета свои, от темы не зависят */
+.mp3 { display: flex; align-items: center; gap: 6px; max-width: 300px; margin: 10px 0 4px; padding: 3px 7px 3px 3px; box-sizing: border-box;
+  border: 1px solid #8a8a8a; border-radius: 3px; background: linear-gradient(#fbfbfb, #dcdcdc); color: #222;
+  font: 10px/1.25 Tahoma, Verdana, Geneva, sans-serif; text-align: left; white-space: normal; }
+.mp3-b { position: relative; flex: none; width: 22px; height: 22px; padding: 0; margin: 0; border: 1px solid #727272; border-radius: 2px;
+  background: linear-gradient(#ffffff, #c9c9c9); cursor: pointer; }
+.mp3-b:active { background: linear-gradient(#c9c9c9, #f2f2f2); }
+.mp3-b::before { content: ''; position: absolute; left: 50%; top: 50%; margin: -5px 0 0 -2px; border-left: 7px solid #333; border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+.mp3.on .mp3-b::before { margin: -5px 0 0 -4px; width: 2px; height: 10px; border: 0; border-left: 3px solid #333; border-right: 3px solid #333; box-sizing: content-box; }
+.mp3-m { flex: 1; min-width: 0; }
+.mp3-n { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; margin-bottom: 3px; }
+.mp3-bar { position: relative; height: 5px; border: 1px solid #9b9b9b; background: #f6f6f6; cursor: pointer; }
+.mp3-bar::after { content: ''; position: absolute; left: 0; right: 0; top: -7px; bottom: -7px; }
+.mp3-bar s { display: block; width: 0; height: 100%; background: linear-gradient(#7d9cc0, #4d6f96); text-decoration: none; }
+.mp3-tm { flex: none; min-width: 26px; text-align: right; color: #444; font-variant-numeric: tabular-nums; }
+@media (pointer: coarse) { .mp3 { padding: 4px 8px 4px 4px; } .mp3-b { width: 30px; height: 30px; } .mp3-n { font-size: 11px; } }

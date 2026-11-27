@@ -213,3 +213,6 @@
 .x-artgirl .b7-post { border: 2px dotted #ff66cc; }
 .x-artgirl .b7-ttl::before { content: "♥ "; color: #ff3399; }
 .x-artgirl .b7-day::before { content: "☆ "; }
+.b7 .b7-player.has { padding: 0; border: 0; background: none; text-align: left; color: inherit; }
+.b7 .b7-player.has .mp3 { margin: 2px 0 0; max-width: none; }
+.b7 .b7-pcap { font-size: 10px; color: #888; }

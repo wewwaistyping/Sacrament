@@ -26,7 +26,7 @@ const TR = {
   'последняя запись': 'latest entry', 'закреплённая запись': 'pinned entry', 'картинка:': 'picture:',
   'Настроение:': 'Current mood:', 'Музыка:': 'Current music:', 'Хочется:': 'Wants:', 'Категории:': 'Categories:', 'Категории': 'Categories',
   'только что': 'just now', 'назад': 'ago', 'мин.': 'min.', 'Сегодня': 'Today', 'Вчера': 'Yesterday', 'Позавчера': 'Two days ago',
-  'О себе': 'About me', 'О себе:': 'About me:', '&#9658; музыка дневника (скоро)': '&#9658; diary music (soon)', '► музыка дневника (скоро)': '► diary music (soon)',
+  'О себе': 'About me', 'О себе:': 'About me:', '&#9658; музыка дневника (скоро)': '&#9658; diary music (soon)', 'музыка дневника:': 'diary music:', '► музыка дневника (скоро)': '► diary music (soon)',
   'Мой фотоальбом...': 'My photo album...', 'Моё избранное...': 'My favourites...', 'Мой цитатник...': 'My quote book...', 'Мои дискуссии...': 'My discussions...',
   'Мои дискуссии': 'My discussions', 'Интервью': 'Interview', 'Записи и занятия друзей': 'Friends\' entries and activity', 'Мои комплименты': 'My compliments',
   'Записи моих друзей...': 'My friends\' entries...', 'Дни рождения друзей...': 'Friends\' birthdays...', 'Мои ссылки...': 'My links...', 'Мои желания...': 'My wishlist...',
@@ -423,7 +423,7 @@ function postHTML(p, T, opts = {}) {
   return `<article class="post${fresh}${del ? ' deleted' : ''}${opts.pin ? ' pin' : ''}">
     ${opts.pin ? '<div class="pinlbl">последняя запись</div>' : ''}
     ${head}
-    ${del ? '' : `<div class="body"><span>${bodyHTML(cx.x)}</span>${cx.more ? `<a class="cut" href="#/p/${p.id}">читать дальше »</a>` : ''}${imgsHTML(p)}</div>${meta ? `<div class="meta">${meta}</div>` : ''}`}
+    ${del ? '' : `<div class="body">${bodyWithPlayer(p, cx, opts.full)}${cx.more ? `<a class="cut" href="#/p/${p.id}">читать дальше »</a>` : ''}${imgsHTML(p)}</div>${meta ? `<div class="meta">${meta}</div>` : ''}`}
     ${del ? '' : `<div class="foot2"><a href="#" class="nyi">Опции</a> | <a href="#/p/${p.id}">${cms.length} ${plural(cms.length, 'комментарий', 'комментария', 'комментариев')}</a> | <a href="#/p/${p.id}" data-addc>Дoбавить кoммeнтарий</a></div>`}
   </article>`;
 }
@@ -467,6 +467,55 @@ function applyDesign(d) {
   const [img, size, pos] = patCSS(d);
   s.setProperty('--pat', img); s.setProperty('--pat-size', size); s.setProperty('--pat-pos', pos);
 }
+
+/* ---------- плеер: музыка дневника и треки в записях ----------
+   Трек на весь сайт один: перерисовка раз в минуту его не обрывает. Ушёл со страницы, где стоит его плеер, – музыка
+   замолкает (как в 2007-м, когда страница закрывалась). Сама не включается никогда (её решение 27.11), только по кнопке ►.
+   Значение в данных: "audio/ilya/x.mp3|Исполнитель – Название|2:58" (длительность – чтобы показать до загрузки). */
+const AUD = new Audio(); AUD.preload = 'none';
+let audCur = null;
+const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+function playerHTML(v) {
+  if (!v) return '';
+  const [src, name, dur] = v.split('|').map(x => x.trim());
+  return `<div class="mp3" data-src="${esc(src)}" data-dur="${esc(dur || '0:00')}"><button type="button" class="mp3-b" data-mp3 aria-label="play"></button>`
+    + `<div class="mp3-m"><div class="mp3-n">${esc(name || src.split('/').pop())}</div><div class="mp3-bar" data-seek><s></s></div></div><span class="mp3-tm">${esc(dur || '0:00')}</span></div>`;
+}
+/* плеер в записи стоит там, где кат: в ленте – после видимой части, в самой записи – между текстом и тем, что под катом */
+function bodyWithPlayer(p, cx, full) {
+  const pl = playerHTML(p.audio);
+  if (!pl) return `<span>${bodyHTML(cx.x)}</span>`;
+  const L = (p.x || '').split('\n'), m = L.findIndex(l => l.trim() === '[cut]');
+  if (full && m >= 0) return `<span>${bodyHTML(L.slice(0, m).join('\n').replace(/\s+$/, ''))}</span>${pl}<span>${bodyHTML(L.slice(m + 1).join('\n'))}</span>`;
+  return `<span>${bodyHTML(cx.x)}</span>${pl}`;
+}
+function syncPlayers() {
+  let here = false;
+  document.querySelectorAll('.mp3').forEach(el => {
+    const on = audCur === el.dataset.src, d = on && isFinite(AUD.duration) ? AUD.duration : 0;
+    if (on) here = true;
+    el.classList.toggle('on', on && !AUD.paused);
+    el.querySelector('s').style.width = d ? (AUD.currentTime / d * 100).toFixed(2) + '%' : '0';
+    el.querySelector('.mp3-tm').textContent = on && (AUD.currentTime > 0 || !AUD.paused) && !AUD.ended ? mmss(AUD.currentTime) : el.dataset.dur;
+  });
+  if (audCur && !here && !AUD.paused) AUD.pause();
+}
+function audPlay(src) {
+  if (audCur !== src) { audCur = src; AUD.src = ASSET(src); }
+  else if (AUD.ended) AUD.currentTime = 0;
+  const pr = AUD.play();
+  return pr && pr.catch ? pr.catch(() => syncPlayers()) : pr;
+}
+['play', 'pause', 'timeupdate', 'loadedmetadata', 'ended'].forEach(ev => AUD.addEventListener(ev, syncPlayers));
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-mp3]'), bar = !b && e.target.closest('[data-seek]');
+  if (!b && !bar) return;
+  e.preventDefault();
+  const src = (b || bar).closest('.mp3').dataset.src;
+  if (b) { if (audCur === src && !AUD.paused) AUD.pause(); else audPlay(src); return; }
+  if (audCur !== src) { audPlay(src); return; }
+  if (isFinite(AUD.duration)) { const r = bar.getBoundingClientRect(); AUD.currentTime = Math.max(0, Math.min(0.999, (e.clientX - r.left) / r.width)) * AUD.duration; }
+});
 
 /* картинки поста: несколько строк img: идут подряд */
 function imgsHTML(p) {
@@ -932,7 +981,7 @@ function post7(p, T, opts = {}) {
   const meta = [p.music ? `♪ ${esc(p.music)}` : '', p.mood ? `Настроение: ${esc(p.mood)}` : '', p.want ? `Хочется: ${esc(p.want)}` : '', p.cats ? `Категории: ${esc(p.cats)}` : ''].filter(Boolean).join('<br>');
   const img = imgsHTML(p);
   return `<div class="b7-post${fresh}${opts.pin ? ' pin' : ''}"><div class="b7-ttl"><a href="#/p/${p.id}">${esc(ttl(p))}</a> ${who}</div>
-    <div class="b7-body">${avc7(p.a, pt, p.ava)}<div class="b7-x"><span>${bodyHTML(cx.x)}</span>${cx.more ? `<a class="cut" href="#/p/${p.id}">читать дальше »</a>` : ''}${img}</div></div>
+    <div class="b7-body">${avc7(p.a, pt, p.ava)}<div class="b7-x">${bodyWithPlayer(p, cx, opts.full)}${cx.more ? `<a class="cut" href="#/p/${p.id}">читать дальше »</a>` : ''}${img}</div></div>
     ${meta ? `<div class="b7-meta">${meta}</div>` : ''}
     <div class="b7-foot"><a href="#" class="nyi">Опции</a><span><a href="#/p/${p.id}">${cms.length} ${plural(cms.length, 'комментарий', 'комментария', 'комментариев')}</a> | <a href="#/p/${p.id}" data-addc>Добавить комментарий</a></span></div></div>`;
 }
@@ -958,11 +1007,14 @@ function lastComments7(posts, T) {
 function side7(id, T) {
   const pp = P[id], st = currentStatus(id, T), cap = userStatus(id, T);
   const posts = POSTS.filter(p => p.a === id && postT(p) <= T);
+  /* музыка дневника появляется вместе с записью, где он её выложил (если такая запись есть) */
+  const songSrc = pp.song ? pp.song.split('|')[0].trim() : '', songPost = songSrc && POSTS.find(p => p.a === id && p.audio && p.audio.split('|')[0].trim() === songSrc);
+  const song = songSrc && (!songPost || postT(songPost) <= T) ? pp.song : '';
   const fr = friendsOf(id, T).slice(0, 10), gifts = giftsOf(id, T), rd = readers(id, posts, T, id), iread = reading(id), lc = lastComments7(posts, T);
   const about = `${ava7(id, T, null, true)}${cap ? `<div class="b7-cap">${esc(cap)}</div>` : ''}
     ${pp.about ? `<div class="b7-about">${esc(pp.about)}</div>` : ''}
     ${pp.interests && pp.interests.length ? `<div class="b7-int">Мои интересы: ${pp.interests.map(x => `<a href="#" class="nyi">${esc(x)}</a>`).join(', ')}</div>` : ''}
-    <div class="b7-player">&#9658; музыка дневника (скоро)</div>
+    ${song ? `<div class="b7-player has"><div class="b7-pcap">музыка дневника:</div>${playerHTML(song)}</div>` : '<div class="b7-player">&#9658; музыка дневника (скоро)</div>'}
     <div class="b7-links"><a href="#" class="nyi">Мой фотоальбом...</a><a href="#" class="nyi">Моё избранное...</a><a href="#" class="nyi">Мой цитатник...</a><a href="#" class="nyi">Мои дискуссии...</a>
       <a href="#" class="nyi">Записи моих друзей...</a><a href="#" class="nyi">Дни рождения друзей...</a><a href="#" class="nyi">Мои ссылки...</a><a href="#" class="nyi">Мои желания...</a><a href="#/i/${id}">ещё обо мне...</a></div>
     <div class="dsearch"><input type="text" placeholder="Поиск по моему дневнику"><button data-search>Поиск</button></div>
@@ -1092,6 +1144,7 @@ function render() {
   $('#main').innerHTML = X(main);
   $('#side').innerHTML = X(side);
   firstPaint = false;
+  syncPlayers();
   window.scrollTo(0, y);
 }
 const PAGE = 20;
