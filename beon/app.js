@@ -3,8 +3,6 @@
 const C = window.BEON_CONFIG;
 /* на основном сайте общие файлы лежат в /beon/, а страницы в /ru/beon/ и /en/beon/: пути к картинкам и release.json идут через префикс */
 const ASSET = v => (window.BEON_BASE || '') + v;
-/* панель времени: только на своей машине и только с ?dbg в адресе. На сайте её включить нельзя. */
-const DEBUG = /^(localhost|127[.]0[.]0[.]1)$/.test(location.hostname) && /[?&]dbg(=|&|$)/.test(location.search);
 
 /* ---------- язык ---------- */
 /* Русский – основной. В английской версии данные приходят уже переведёнными (data.en.js, tests_en.js),
@@ -1176,7 +1174,6 @@ let lastSig = '';
 function tick(force) {
   const sig = (route().name === 't' ? 't' : signature(now())) + location.hash;
   if (force || sig !== lastSig) { lastSig = sig; render(); }
-  if (DEBUG) paintDbg();
 }
 
 /* ---------- клики ---------- */
@@ -1206,70 +1203,6 @@ document.addEventListener('change', e => { if (e.target.matches('[data-arch]')) 
 let lastRoute = route().name;
 window.addEventListener('hashchange', () => { const n = route().name; if (n === 'home' && lastRoute !== 'home') homeCut = null; lastRoute = n; tick(true); window.scrollTo(0, 0); });
 
-/* ---------- отладка времени ---------- */
-function paintDbg() {
-  const el = $('#dbg'); el.hidden = false;
-  const T = now(), rt = releaseT();
-  const fromStart = Math.round((T - START) / MIN);
-  const sign = fromStart < 0 ? '−' : '+';
-  const a = Math.abs(fromStart);
-  const WD = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'], dd = new Date(T + MSK);
-  const line = `<b>СЕЙЧАС</b> ${WD[dd.getUTCDay()]} ${p2(dd.getUTCDate())}.${p2(dd.getUTCMonth() + 1)} ${p2(dd.getUTCHours())}:${p2(dd.getUTCMinutes())} МСК · от старта ${sign}${Math.floor(a / 60)}:${p2(a % 60)} · ${dayLabel(T)} · игра: ${rt == null ? 'не задана' : (rt <= T ? 'вышла' : 'ждёт')}`;
-  if (el._line !== line) { const l = el.querySelector('.line'); if (l) l.innerHTML = line; el._line = line; }
-}
-/* только в отладке: конец суток, интро вышло в 08:00, видно всё, что написано */
-function showAll(setT) {
-  dbgRelease = C.releaseAt ? Date.parse(C.releaseAt) : START + 20 * 3600000;
-  dbg = { base: START + 27 * 3600000, set: Date.now(), rate: 0 };
-  homeCut = null;
-  setT(dbg.base);
-}
-function buildDbg() {
-  const el = $('#dbg');
-  const min = START - 12 * 3600000, max = START + (C.hours + 1) * 3600000;
-  const WD = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
-  const lab = T => { const d = new Date(T + MSK); return `${WD[d.getUTCDay()]} ${p2(d.getUTCDate())}.${p2(d.getUTCMonth() + 1)} ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`; };
-  const rel = C.releaseAt ? Date.parse(C.releaseAt) : null;
-  const marks = [
-    [START - 12 * 3600000, 'выкладка сайта', 'k1'],
-    [START, 'старт живой ленты', 'k2'],
-    ...(rel ? [[rel, 'выходит игра (кассета)', 'k3']] : []),
-    [START + 13 * 3600000, 'передача по ТВ', 'k4'],
-    [START + C.hours * 3600000, 'конец ленты', 'k5'],
-  ];
-  const pct = T => ((T - min) / (max - min) * 100).toFixed(2);
-  let ticks = '';
-  for (let T = min; T <= max; T += 3600000) {
-    const h = new Date(T + MSK).getUTCHours();
-    ticks += `<i class="tk${h % 6 ? '' : ' big'}" style="left:${pct(T)}%">${h % 6 ? '' : `<span>${p2(h)}:00</span>`}</i>`;
-  }
-  const markHtml = marks.map(([T, t, k], i) => `<button class="mk ${k}" data-go="${T}" style="left:${pct(T)}%;--row:${i % 2}"><b>${lab(T)}</b><br>${t}</button>`).join('');
-  el.innerHTML = `<div class="line"></div>
-    <div class="row">
-      <button data-j="-60">−1ч</button><button data-j="-10">−10м</button><button data-j="10">+10м</button><button data-j="60">+1ч</button>
-      <button data-s="start">старт</button><button data-s="real">реальное время</button>
-      <button data-rate="1" class="on">×1</button><button data-rate="60">×60</button><button data-rate="600">×600</button>
-      <button data-rel>игра: выпустить сейчас</button>
-      <button data-all>всё сразу</button>
-    </div>
-    <div class="tl"><input type="range" min="${min}" max="${max}" step="60000" value="${now()}">
-      <div class="ticks">${ticks}${marks.map(([T, , k]) => `<i class="ln ${k}" style="left:${pct(T)}%"></i>`).join('')}</div>
-      <div class="marks">${markHtml}</div></div>`;
-  const setT = T => { dbg = { base: T, set: Date.now(), rate: dbg ? dbg.rate : 1 }; tick(true); el.querySelector('input').value = T; };
-  el.addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.j) setT(now() + Number(b.dataset.j) * MIN);
-    if (b.dataset.s === 'start') setT(START);
-    if (b.dataset.s === 'real') { dbg = null; tick(true); }
-    if (b.dataset.rate) { const T = now(); dbg = { base: T, set: Date.now(), rate: Number(b.dataset.rate) }; el.querySelectorAll('[data-rate]').forEach(x => x.classList.toggle('on', x === b)); }
-    if (b.hasAttribute('data-rel')) { dbgRelease = now(); tick(true); }
-    if (b.hasAttribute('data-all')) showAll(setT);
-    if (b.dataset.go) setT(Number(b.dataset.go));
-  });
-  if (/[?&]all\b/.test(location.search)) showAll(setT);
-  el.querySelector('input').addEventListener('input', e => setT(Number(e.target.value)));
-}
-
 /* ---------- старт ---------- */
 (async () => {
   /* ссылка с основного сайта: /ru/beon/?u=wyatt открывает сразу дневник этого человека */
@@ -1284,7 +1217,6 @@ function buildDbg() {
   if (ts && /beon\/$/.test(tb)) { ts.href = tb.slice(0, -5) + LANG + '/'; ts.title = EN ? 'back to the Sacrament site' : 'обратно на сайт Sacrament'; ts.hidden = false; }
   if (sw) { sw.textContent = EN ? 'RU' : 'EN'; sw.title = EN ? 'по-русски' : 'in English'; sw.addEventListener('click', e => { e.preventDefault(); switchLang(); }); }
   await Promise.all([syncClock(), syncRelease()]);
-  if (DEBUG) buildDbg();
   tick(true);
   setInterval(tick, 5000);
   setInterval(syncRelease, 60000);

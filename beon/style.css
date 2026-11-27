@@ -112,15 +112,6 @@ a { color: var(--link); }
 
 .foot { text-align: center; color: var(--mute); font-size: 11px; padding: 10px; }
 
-/* отладка времени: только при debug: true */
-#dbg { position: fixed; left: 8px; right: 8px; bottom: 8px; z-index: 50; max-width: 1100px; margin: 0 auto; padding: 8px 10px;
-  background: #111; color: #eee; border: 1px solid #ff4fa3; font: 12px/1.4 var(--f); box-shadow: 0 6px 30px rgba(0,0,0,.6); }
-#dbg .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
-#dbg button { background: #2a2a2a; color: #eee; border: 1px solid #555; padding: 3px 8px; font: inherit; cursor: pointer; }
-#dbg button.on { border-color: #ff4fa3; color: #ff4fa3; }
-#dbg input[type=range] { flex: 1; min-width: 160px; }
-#dbg b { color: #ff4fa3; }
-
 @media (max-width: 760px) {
   .cols { grid-template-columns: 1fr; padding: 8px; }
   .menu { display: none; }
@@ -129,7 +120,7 @@ a { color: var(--link); }
   .side { order: 2; }
   .avacol { width: 64px; }
   .avacol .ava { width: 64px; height: 92px; }
-  #dbg { font-size: 11px; }
+
 }
 .body .cut{display:block;margin-top:8px;font-weight:bold}
 .newbar { display: block; width: 100%; margin: 0 0 10px; padding: 9px; background: var(--link); border: 0; color: var(--page, #000); font: bold 12px var(--f); cursor: pointer; }
@@ -201,19 +192,6 @@ img.ava { height: auto !important; max-height: 200px; object-fit: contain; }
 .b7 .b7-x img, .x img, .pics img { cursor: zoom-in; }
 .b7 .b7-x img.zoom, .x img.zoom, .pics img.zoom, .b7 .b7-x .pics img.zoom { display: block; width: 100%; max-width: 100%; height: auto; margin: 6px 0; cursor: zoom-out; image-rendering: auto; }
 
-#dbg .tl { position: relative; margin: 8px 6px 0; padding-bottom: 76px; }
-#dbg .tl input[type=range] { width: 100%; margin: 0; position: relative; z-index: 2; }
-#dbg .ticks { position: absolute; left: 0; right: 0; top: 18px; height: 16px; }
-#dbg .tk { position: absolute; top: 0; width: 1px; height: 5px; background: #666; }
-#dbg .tk.big { height: 9px; background: #aaa; }
-#dbg .tk span { position: absolute; top: 9px; left: 50%; transform: translateX(-50%); font-size: 10px; color: #999; font-style: normal; white-space: nowrap; }
-#dbg .ln { position: absolute; top: -20px; width: 2px; height: 46px; margin-left: -1px; background: var(--c); }
-#dbg .marks { position: absolute; left: 0; right: 0; top: 36px; }
-#dbg .mk { position: absolute; top: calc(var(--row) * 38px); transform: translateX(-50%); font-size: 10.5px; line-height: 1.25; padding: 2px 5px; white-space: nowrap; border-color: var(--c); color: #eee; }
-#dbg .mk b { color: var(--c); }
-#dbg .mk:first-child { transform: none; }
-#dbg .mk:last-child { transform: translateX(-100%); }
-#dbg .k1 { --c: #8fd18f; } #dbg .k2 { --c: #6fb7ff; } #dbg .k3 { --c: #ff4fa3; } #dbg .k4 { --c: #ffb347; } #dbg .k5 { --c: #c9a3ff; }
 .ppl .pp > span { min-width: 0; }
 .ppl .pp a { overflow-wrap: anywhere; word-break: break-word; }
 
