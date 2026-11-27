@@ -310,7 +310,6 @@
  "items": [
   {
    "id": "q1",
-   "quick": true,
    "promptRu": "Ты на вечеринке. Из всех гостей знаком только с двумя. Час спустя:",
    "promptEn": "You are at a party. Out of everyone there you know exactly two people. An hour in:",
    "options": [
@@ -422,7 +421,6 @@
   },
   {
    "id": "q3",
-   "quick": true,
    "promptRu": "Тебя задели при всех. Что дальше?",
    "promptEn": "Someone cut you in front of everyone. What now?",
    "options": [
@@ -589,7 +587,6 @@
   },
   {
    "id": "q6",
-   "quick": true,
    "promptRu": "Тебе плохо. Кто узнает?",
    "promptEn": "You are in a bad way. Who finds out?",
    "options": [
@@ -701,7 +698,6 @@
   },
   {
    "id": "q8",
-   "quick": true,
    "promptRu": "У тебя есть коробка со старыми вещами.",
    "promptEn": "You have a box of old things.",
    "options": [
@@ -813,7 +809,6 @@
   },
   {
    "id": "q10",
-   "quick": true,
    "promptRu": "Ты знаешь про человека то, что изменит к нему отношение в компании.",
    "promptEn": "You know something about a person that would change how the group sees him.",
    "options": [
@@ -925,7 +920,6 @@
   },
   {
    "id": "q12",
-   "quick": true,
    "promptRu": "Тебе предлагают место, где больше денег и меньше смысла.",
    "promptEn": "You are offered a job with more money and less meaning.",
    "options": [
@@ -981,6 +975,7 @@
   },
   {
    "id": "q13",
+   "quick": true,
    "promptRu": "Выходные, планов нет.",
    "promptEn": "The weekend, and no plans.",
    "options": [
@@ -1312,6 +1307,7 @@
   },
   {
    "id": "q19",
+   "quick": true,
    "promptRu": "Что-то пошло не по плану.",
    "promptEn": "Something has gone off plan.",
    "options": [
@@ -1422,6 +1418,7 @@
   },
   {
    "id": "q21",
+   "quick": true,
    "promptRu": "Тебе надо сделать то, чего не хочется.",
    "promptEn": "You have to do a thing you do not want to do.",
    "options": [
@@ -1533,6 +1530,7 @@
   },
   {
    "id": "q23",
+   "quick": true,
    "promptRu": "Человек, который тебе важен, два дня не пишет.",
    "promptEn": "Someone who matters to you has not written for two days.",
    "options": [
@@ -2194,6 +2192,7 @@
   },
   {
    "id": "q35",
+   "quick": true,
    "promptRu": "Тебя просят оценить, и честный ответ будет обидным.",
    "promptEn": "You are asked for an assessment, and the honest answer will sting.",
    "options": [
@@ -2249,6 +2248,7 @@
   },
   {
    "id": "q36",
+   "quick": true,
    "promptRu": "У тебя есть час, и потратить его можно на что угодно.",
    "promptEn": "You have an hour, and you can spend it on anything you like.",
    "options": [
@@ -4258,7 +4258,7 @@ const Bloom = (() => {
 
 /* ===== Дополнение для сайта (19.11): цветы каста 2007 =====
    хризантема, гиацинт, крокус, аконит, лилия, морозник,
-   нераскрывшийся бутон (Серёга). Приклеивается scripts/sync-bloom.mjs после bloom-extra.js. */
+   нераскрывшийся бутон. Приклеивается scripts/sync-bloom.mjs после bloom-extra.js. */
 (() => {
   const { TINT, F, path, at } = Bloom, f = n => +n.toFixed(2);
   const rot = (a, s) => `<g transform="rotate(${f(a)})">${s}</g>`;
