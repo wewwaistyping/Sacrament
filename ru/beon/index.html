@@ -5,7 +5,7 @@
 <script>window.BEON_BASE = "/Sacrament/beon/"; window.BEON_LANG = "ru";</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BeOn – дневники</title>
-<link rel="stylesheet" href="/Sacrament/beon/style.css?v=21">
+<link rel="stylesheet" href="/Sacrament/beon/style.css?v=23">
 <link rel="stylesheet" href="/Sacrament/beon/beon2007.css?v=7">
 </head>
 <body>
@@ -49,12 +49,12 @@
   if (!l) { try { l = localStorage.getItem('beon-lang'); } catch (e) {} }
   l = l === 'en' ? 'en' : 'ru';
   window.BEON_LANG = l; document.documentElement.lang = l;
-  var v = '39', b = window.BEON_BASE || '';
+  var v = '41', b = window.BEON_BASE || '';
   document.write('<script src="' + b + (l === 'en' ? 'data.en.js' : 'data.js') + '?v=' + v + '"><\/script>');
   document.write('<script src="' + b + (l === 'en' ? 'tests_en.js' : 'tests.js') + '?v=' + v + '"><\/script>');
 })();
 </script>
-<script src="/Sacrament/beon/config.js?v=3"></script>
-<script src="/Sacrament/beon/app.js?v=40"></script>
+<script src="/Sacrament/beon/config.js?v=4"></script>
+<script src="/Sacrament/beon/app.js?v=42"></script>
 </body>
 </html>

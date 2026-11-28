@@ -234,3 +234,5 @@ img.ava { height: auto !important; max-height: 200px; object-fit: contain; }
 .mp3-bar s { display: block; width: 0; height: 100%; background: linear-gradient(#7d9cc0, #4d6f96); text-decoration: none; }
 .mp3-tm { flex: none; min-width: 26px; text-align: right; color: #444; font-variant-numeric: tabular-nums; }
 @media (pointer: coarse) { .mp3 { padding: 4px 8px 4px 4px; } .mp3-b { width: 30px; height: 30px; } .mp3-n { font-size: 11px; } }
+
+img.smi, .b7 .b7-x img.smi, .post .body img.smi, .x img.smi { display: inline; width: 15px; height: 15px; max-width: none; margin: 0 1px; vertical-align: -3px; border: 0; cursor: default; }

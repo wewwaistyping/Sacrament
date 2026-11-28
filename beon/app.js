@@ -375,8 +375,10 @@ function cutText(x, full) {
   while (i < lines.length && n < 450) n += lines[i++].length + 1;
   return { x: lines.slice(0, i).join('\n').replace(/\s+$/, ''), more: true };
 }
+const SMILES = ['angel', 'angry', 'grin', 'confused', 'crazy', 'cry', 'cunning', 'devil', 'kiss', 'sad', 'shhh', 'shocked', 'smile', 'cool', 'surprised', 'thinking', 'down', 'up', 'tired', 'tongue', 'blush', 'undecided', 'upset', 'wink'];
+const smi = h => h.replace(/:([a-z]+):/g, (m, k) => SMILES.includes(k) ? `<img class="smi" src="${ASSET('img/smiles/' + k + '.png')}" alt=":${k}:">` : m);
 function bodyHTML(t) {
-  return esc(t).replace(/\[kasseta\]/g, `</span><a class="kbtn" href="${esc(C.kassetaUrl)}" target="_blank" rel="noopener">▼ скачать film_2007_CAMRip_cd1.avi</a><span>`);
+  return smi(esc(t)).replace(/\[kasseta\]/g, `</span><a class="kbtn" href="${esc(C.kassetaUrl)}" target="_blank" rel="noopener">▼ скачать film_2007_CAMRip_cd1.avi</a><span>`);
 }
 function postHTML(p, T, opts = {}) {
   const pt = postT(p), del = isDeleted(p, T);
@@ -408,7 +410,7 @@ function commentHTML(p, c, T, n) {
   const sign = '';
   return `<div class="cmt${fresh}">${avaCol(c.a, true, ct)}<div class="c"><div class="re">RE: ${esc(ttl(p))}</div>
     <div>${nick(c.a)} <span class="tm" style="color:var(--mute);font-size:11px">${shortDate(ct)} ${clock(ct, key)}</span> <span class="num">{ ${n} }</span>${T - ct < 3 * MIN ? '<span class="new">только что</span>' : ''}</div>
-    ${sign}<div class="x">${esc(c.x)}</div></div></div>`;
+    ${sign}<div class="x">${smi(esc(c.x))}</div></div></div>`;
 }
 
 const DEFAULT = { page: '#08070a', pat: 'dots', patc: '#ff4fa3', panel: '#141118', text: '#ece6f0', link: '#ff4fa3', head: '#b8186a', title: '#ffffff' };
@@ -495,7 +497,7 @@ function imgsHTML(p) {
 
 document.addEventListener('click', e => {
   const im = e.target.closest('.b7-x img, .x img, .pics img');
-  if (!im || im.closest('.b7-ava, .b7-pic, .ava')) return;
+  if (!im || im.classList.contains('smi') || im.closest('.b7-ava, .b7-pic, .ava')) return;
   e.preventDefault(); im.classList.toggle('zoom');
 });
 
@@ -818,7 +820,7 @@ function monthsHTML(from, T) {
 function lastComments(posts, T) {
   const all = [];
   for (const p of posts) if (!p.access && !isDeleted(p, T)) for (const c of visibleComments(p, T)) all.push({ p, c, t: cmtT(p, c) });
-  return all.sort((a, b) => b.t - a.t).slice(0, 5).map(x => `<li><a href="#/p/${x.p.id}">Re: ${esc(ttl(x.p))}</a><div>${esc(x.c.x.length > 70 ? x.c.x.slice(0, 70) + '...' : x.c.x)}</div></li>`).join('');
+  return all.sort((a, b) => b.t - a.t).slice(0, 5).map(x => `<li><a href="#/p/${x.p.id}">Re: ${esc(ttl(x.p))}</a><div>${smi(esc(x.c.x.length > 70 ? x.c.x.slice(0, 70) + '...' : x.c.x))}</div></li>`).join('');
 }
 function sideProfile(id, T) {
   const pp = P[id], st = currentStatus(id, T);
@@ -941,7 +943,7 @@ function comment7(p, c, T, n) {
   const fresh = !firstPaint && !seen.has(key) ? ' fresh' : ''; seen.add(key);
   const sign = '';
   return `<div class="b7-post b7-cmt${fresh}"><div class="b7-ttl"><small>${nick(c.a)} ${shortDate(ct)} ${clock(ct, key)} { ${n} }${T - ct < 3 * MIN ? '<span class="new">только что</span>' : ''}</small></div>
-    <div class="b7-body">${avc7(c.a, ct)}<div class="b7-x">${sign}${esc(c.x)}</div></div></div>`;
+    <div class="b7-body">${avc7(c.a, ct)}<div class="b7-x">${sign}${smi(esc(c.x))}</div></div></div>`;
 }
 function group7(posts, T) {
   let out = '', last = '';
@@ -953,7 +955,7 @@ const list7 = items => `<ul class="b7-list">${items.join('')}</ul>`;
 function lastComments7(posts, T) {
   const all = [];
   for (const p of posts) if (!p.access && !isDeleted(p, T)) for (const c of visibleComments(p, T)) all.push({ p, c, t: cmtT(p, c) });
-  return all.sort((a, b) => b.t - a.t).slice(0, 5).map(x => `<li><a href="#/p/${x.p.id}">Re: ${esc(ttl(x.p))}</a><div>${esc(x.c.x.length > 70 ? x.c.x.slice(0, 70) + '...' : x.c.x)}</div></li>`);
+  return all.sort((a, b) => b.t - a.t).slice(0, 5).map(x => `<li><a href="#/p/${x.p.id}">Re: ${esc(ttl(x.p))}</a><div>${smi(esc(x.c.x.length > 70 ? x.c.x.slice(0, 70) + '...' : x.c.x))}</div></li>`);
 }
 function side7(id, T) {
   const pp = P[id], st = currentStatus(id, T), cap = userStatus(id, T);
