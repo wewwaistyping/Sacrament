@@ -79,6 +79,12 @@ a { color: var(--link); }
 .post .foot2 a { color: var(--link); }
 .post.deleted .body { color: var(--mute); font-style: italic; }
 .post.pin { border: 2px solid var(--link); }
+.post.notice { border: 2px solid #d8a400; background: #fff6cf; color: #2b2100; }
+.post.notice .ntclbl { padding: 3px 10px; background: #d8a400; color: #1d1600; font-size: 11px; font-weight: bold; text-transform: uppercase; letter-spacing: .5px; }
+.post.notice .body { color: #2b2100; }
+.post.notice .nick, .post.notice .ttl a, .post.notice a { color: #9a2500; }
+.post.notice .tm, .post.notice .meta { color: #6d5d2a; }
+.post.notice .foot2 { background: #f4e7ad; border-top-color: #e2cd72; color: #6d5d2a; }
 .post.pin .pinlbl { padding: 3px 10px; background: var(--link); color: var(--on-link); font-size: 11px; font-weight: bold; }
 .kbtn { display: inline-block; margin-top: 6px; padding: 8px 16px; background: var(--link); color: var(--on-link); font-weight: bold; text-decoration: none; border: 1px solid #000; }
 .inline-msg { margin-top: 6px; padding: 6px 10px; border: 1px dashed var(--line); color: var(--mute); font-size: 12px; }

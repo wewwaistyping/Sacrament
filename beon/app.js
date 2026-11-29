@@ -17,7 +17,7 @@ const TR = {
   'Комментарии': 'Comments', '– всего ответов:': '– replies:', 'Запись удалена автором': 'Entry deleted by the author', 'Запись удалена модератором': 'Entry deleted by a moderator',
   'Видеть запись могут только зарегистрированные пользователи. Вы можете': 'Only registered users can see this entry. You can',
   'или': 'or', 'запись для друзей': 'friends-only entry', 'запись для пользователей': 'members-only entry',
-  'последняя запись': 'latest entry', 'закреплённая запись': 'pinned entry', 'картинка:': 'picture:',
+  'последняя запись': 'latest entry', 'объявление администрации': 'administration notice', 'закреплённая запись': 'pinned entry', 'картинка:': 'picture:',
   'Настроение:': 'Current mood:', 'Музыка:': 'Current music:', 'Хочется:': 'Wants:', 'Категории:': 'Categories:', 'Категории': 'Categories',
   'только что': 'just now', 'назад': 'ago', 'мин.': 'min.', 'Сегодня': 'Today', 'Вчера': 'Yesterday', 'Позавчера': 'Two days ago',
   'О себе': 'About me', 'О себе:': 'About me:', '&#9658; музыка дневника (скоро)': '&#9658; diary music (soon)', 'музыка дневника:': 'diary music:', '► музыка дневника (скоро)': '► diary music (soon)',
@@ -397,8 +397,8 @@ function postHTML(p, T, opts = {}) {
       <div class="tm">${shortDate(pt)} ${clock(pt, p.id)}${p.comm ? ` в сообществе ${clink(p.comm)}` : ''}${isNew}</div>
       <div class="ttl">${del ? (p.delby === 'mod' ? 'Запись удалена модератором' : 'Запись удалена автором') : `<a href="#/p/${p.id}">${esc(ttl(p))}</a>`}</div></div></div>`;
   if (p.access && !del) return `<article class="post locked${fresh}">${head}<div class="body lockd">${ACCESS[p.access]}</div></article>`;
-  return `<article class="post${fresh}${del ? ' deleted' : ''}${opts.pin ? ' pin' : ''}">
-    ${opts.pin ? '<div class="pinlbl">последняя запись</div>' : ''}
+  return `<article class="post${fresh}${del ? ' deleted' : ''}${opts.pin ? ' pin' : ''}${p.notice ? ' notice' : ''}">
+    ${opts.pin ? '<div class="pinlbl">последняя запись</div>' : ''}${p.notice ? '<div class="ntclbl">! объявление администрации</div>' : ''}
     ${head}
     ${del ? '' : `<div class="body">${bodyWithPlayer(p, cx, opts.full)}${cx.more ? `<a class="cut" href="#/p/${p.id}">читать дальше »</a>` : ''}${imgsHTML(p)}</div>${meta ? `<div class="meta">${meta}</div>` : ''}`}
     ${del ? '' : `<div class="foot2"><a href="#" class="nyi">Опции</a> | <a href="#/p/${p.id}">${cms.length} ${plural(cms.length, 'комментарий', 'комментария', 'комментариев')}</a> | <a href="#/p/${p.id}" data-addc>Дoбавить кoммeнтарий</a></div>`}
