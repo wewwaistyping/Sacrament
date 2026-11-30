@@ -49,12 +49,12 @@
   if (!l) { try { l = localStorage.getItem('beon-lang'); } catch (e) {} }
   l = l === 'en' ? 'en' : 'ru';
   window.BEON_LANG = l; document.documentElement.lang = l;
-  var v = '63', b = window.BEON_BASE || '';
+  var v = '68', b = window.BEON_BASE || '';
   document.write('<script src="' + b + (l === 'en' ? 'data.en.js' : 'data.js') + '?v=' + v + '"><\/script>');
   document.write('<script src="' + b + (l === 'en' ? 'tests_en.js' : 'tests.js') + '?v=' + v + '"><\/script>');
 })();
 </script>
-<script src="/Sacrament/beon/config.js?v=7"></script>
-<script src="/Sacrament/beon/app.js?v=43"></script>
+<script src="/Sacrament/beon/config.js?v=8"></script>
+<script src="/Sacrament/beon/app.js?v=45"></script>
 </body>
 </html>

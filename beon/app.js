@@ -70,7 +70,7 @@ function switchLang() {
   location.href = location.pathname + '?' + q.toString() + location.hash;
 }
 const HORO_SIGNS_EN = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
-const HORO_KINDS_EN = { emo: 'Emo horoscope', glam: 'Glam', rock: 'For alt kids' };
+const HORO_KINDS_EN = { emo: 'Emo horoscope', glam: 'Glam', rock: 'For alt kids', rap: 'Rap' };
 const HORO_EN = [{
   emo: ['Your fringe will sit perfectly today. Shame nobody will see it: everyone is staring at the floor.',
     'The stars advise crying before class, not after. Your eyeliner will thank you.',
@@ -145,7 +145,32 @@ const HORO_EN = [{
     "Someone will say punk is dead. Argue, then go and check for a pulse.",
     "A street musician on the Arbat will play your favourite song. Give him ten roubles, he earned it.",
     "Tonight they will invite you up on the roof. Take a jacket: it is cold up there, and leaving first is embarrassing."],
-}];
+}, null, {
+  glam: ["Monday. Start the week with a manicure, everything else can wait till Wednesday.",
+    "The stars see a new bag in your hands. The stars do not see what money paid for it.",
+    "Sit by the window in class: the light is working for you today, and the lecturer is staring at the register anyway.",
+    "You will be invited to Rublyovka. Check whether that means a dacha or a minibus stop.",
+    "Today you are the main character. Make sure the next lecture hall knows it too.",
+    "Your pink flip phone will fall in a puddle. You will buy a new pink flip phone. Case closed.",
+    "Your birthday is in a week. Start dropping hints today: presents do not choose themselves.",
+    "A friend will ask if you are a natural blonde. Smile: the question is indecent, and so is the answer.",
+    "Your lip gloss will run out on the metro. The stars advise carrying two and never lending them to friends.",
+    "A day for serious decisions: false lashes or your own. Your own will not cope today.",
+    "Do not go clubbing today. It is Monday, the place is empty, only the barman will see you.",
+    "An unknown number will message you. Do not answer straight away: let it wait, the way you waited."]},
+{
+  rap: ["Yo, Tuesday is yours: the beat bangs, the lecturer does not. Keep the flow going till the long break.",
+    "Your trousers will sag lower than usual today. That is not a problem, bro, that is a level.",
+    "Someone will call you out to a battle. The rhyme \"Tuesday – news day\" is taken, come up with your own.",
+    "Mum will call your flat-peak cap \"that thing of yours\". Respect to mum, she is trying.",
+    "Say \"yo\" as you walk into the lecture hall and see who answers. Those are your people.",
+    "Your headphones will tangle in your pocket. Untangle them to the beat, it goes quicker.",
+    "Someone will say Detsl is not what he used to be. Do not argue, just remember where you were in 2000.",
+    "You will find your tag on the garages. You did not paint it. Respect to the unknown.",
+    "The stars advise recording a freestyle on your dictaphone. They do not advise listening to it tomorrow.",
+    "Your white sneakers will meet the first September puddle. Carry them if you must, but carry them with dignity.",
+    "Your neighbour will ask you to dub 50 Cent onto a tape. Do it, but put something of yours at the start.",
+    "A day for a wide T-shirt. Wider, bro. Wider still. There, now you look grown up."]}];
 const MIN = 60000, DAY = 86400000, MSK = 3 * 3600000;
 
 function decode(s) {
@@ -571,7 +596,7 @@ document.addEventListener('click', e => { if (e.target.closest('[data-again]')) 
 
 const HORO_SIGNS = [['Овен', '21.03 – 20.04'], ['Телец', '21.04 – 21.05'], ['Близнецы', '22.05 – 21.06'], ['Рак', '22.06 – 22.07'], ['Лев', '23.07 – 23.08'], ['Дева', '24.08 – 23.09'],
   ['Весы', '24.09 – 23.10'], ['Скорпион', '24.10 – 22.11'], ['Стрелец', '23.11 – 21.12'], ['Козерог', '22.12 – 20.01'], ['Водолей', '21.01 – 19.02'], ['Рыбы', '20.02 – 20.03']];
-const HORO_KINDS = [['emo', 'Эмо-гороскоп'], ['glam', 'Гламурный'], ['rock', 'Для неформалов']];
+const HORO_KINDS = [['emo', 'Эмо-гороскоп'], ['glam', 'Гламурный'], ['rock', 'Для неформалов'], ['rap', 'Рэперский']];
 const HORO = [{
   emo: ['Чёлка сегодня ляжет идеально. Жаль, оценить некому: все смотрят в пол.',
     'Звёзды советуют поплакать до пар, а не после. Подводка скажет спасибо.',
@@ -646,12 +671,38 @@ const HORO = [{
     "Кто-то скажет, что панк умер. Поспорь, потом сходи проверь пульс.",
     "На Арбате уличный музыкант сыграет твою любимую песню. Дай ему десятку, он заслужил.",
     "Вечером позовут на крышу. Возьми куртку: наверху холодно, а уходить первым стыдно."],
-}];
+}, null, {
+  glam: ["Понедельник. Начни неделю с маникюра, остальное подождёт до среды.",
+    "Звёзды видят у тебя в руках новую сумку. Звёзды не видят, на какие деньги.",
+    "На паре садись у окна: свет сегодня работает на тебя, а препод всё равно смотрит в журнал.",
+    "Тебя позовут на Рублёвку. Уточни, это дача или остановка маршрутки.",
+    "Сегодня ты главная героиня. Сделай так, чтобы об этом знали и в соседней аудитории.",
+    "Розовая раскладушка упадёт в лужу. Купишь новую розовую раскладушку. Вопрос закрыт.",
+    "Через неделю твой день рождения. Начинай намекать сегодня: подарки сами себя не выберут.",
+    "Подруга спросит, натуральная ли ты блондинка. Улыбнись: вопрос неприличный, ответ тоже.",
+    "Блеск для губ кончится в метро. Звёзды советуют носить с собой два и не давать подругам.",
+    "День серьёзных решений: ресницы накладные или свои. Свои сегодня не справятся.",
+    "В клуб сегодня не ходи. Понедельник, там пусто, тебя увидит только бармен.",
+    "Тебе напишет незнакомый номер. Не отвечай сразу: пусть подождёт, как ждала ты."]},
+{
+  rap: ["Йоу, вторник твой: бит качает, препод нет. Держи флоу до большой перемены.",
+    "Штаны сегодня сползут ниже обычного. Это не беда, братуха, это уровень.",
+    "Тебя вызовут на баттл. Рифма \"вторник – дворник\" уже занята, придумай свою.",
+    "Кепку с прямым козырьком мама назовёт \"эта твоя\". Респект маме, она старается.",
+    "Скажи \"йоу\" на входе в аудиторию и посмотри, кто ответит. Это твои люди.",
+    "Наушники запутаются в кармане. Распутывай под бит, так быстрее.",
+    "Кто-то скажет, что Децл уже не тот. Не спорь, просто вспомни, где был ты в двухтысячном.",
+    "Найдёшь на гаражах свой тег. Ты его не рисовал. Респект неизвестному.",
+    "Звёзды советуют записать фристайл на диктофон. Слушать завтра не советуют.",
+    "Белые кроссы встретят первую сентябрьскую лужу. Если надо, неси в руках, но неси с достоинством.",
+    "Сосед попросит переписать 50 Cent на кассету. Перепиши, но в начало поставь своё.",
+    "День для широкой футболки. Шире, братуха. Ещё шире. Вот, теперь по-взрослому."]}];
 function horoHTML(kind, T) {
-  const k = HORO_KINDS.some(x => x[0] === kind) ? kind : 'emo';
   const day = Math.max(0, Math.floor((T - startMid) / DAY));
   const set = (EN ? HORO_EN : HORO)[day];
-  const tabs = `<div class="in tl-cats">${HORO_KINDS.map(x => `<a href="#/horo/${x[0]}" class="${x[0] === k ? 'on' : ''}">${EN ? HORO_KINDS_EN[x[0]] : x[1]}</a>`).join('')}</div>`;
+  const kinds = set ? HORO_KINDS.filter(x => set[x[0]]) : HORO_KINDS.slice(0, 3);
+  const k = kinds.some(x => x[0] === kind) ? kind : kinds[0][0];
+  const tabs = `<div class="in tl-cats">${kinds.map(x => `<a href="#/horo/${x[0]}" class="${x[0] === k ? 'on' : ''}">${EN ? HORO_KINDS_EN[x[0]] : x[1]}</a>`).join('')}</div>`;
   const body = set ? `<table class="tlist horo">${HORO_SIGNS.map((s, i) => `<tr><td class="hs"><b>${EN ? HORO_SIGNS_EN[i] : s[0]}</b><br><span class="mute">${s[1]}</span></td><td>${esc(set[k][i])}</td></tr>`).join('')}</table>`
     : `<div class="stubmsg">${EN ? 'Today\'s horoscope is still being written. The stars asked not to be rushed.' : 'Гороскоп на сегодня ещё составляется. Звёзды просили не торопить.'}</div>`;
   return `<div class="crumb">BeOn &gt; Гороскоп</div>
